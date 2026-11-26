@@ -591,7 +591,7 @@ $('#btn-export').addEventListener('click', (e) => {
     <button class="mi" type="button" data-v="dxf">${icon('cube')}<span>DXF 3D<small>AutoCAD, mỗi vật liệu một lớp</small></span></button>
     <button class="mi" type="button" data-v="stl">${icon('cube')}<span>STL<small>In 3D, trục Z hướng lên</small></span></button>
     <button class="mi" type="button" data-v="png">${icon('image')}<span>Ảnh PNG khung nhìn</span></button>
-    <button class="mi" type="button" data-v="json">${icon('folder')}<span>File dự án .json<small>Mở lại đầy đủ trong Xưởng Bản Vẽ 3D</small></span></button>
+    <button class="mi" type="button" data-v="json">${icon('folder')}<span>File dự án .json<small>Mở lại đầy đủ trong CPT Sao Vàng</small></span></button>
     <p class="note" style="margin:6px 8px">GLB, OBJ, DXF, STL được nén trong file .zip.</p>`, (v, m) => {
     if (v === 'only') return;
     const only = !!m.querySelector('#ex-only')?.checked;
@@ -762,7 +762,7 @@ async function importFiles(fileList) {
   if (json && files.length === 1) {
     try {
       const doc = JSON.parse(await json.text());
-      if (!validDoc(doc)) { toast('File JSON này không phải dự án Xưởng Bản Vẽ 3D.', 'err'); return; }
+      if (!validDoc(doc)) { toast('File JSON này không phải dự án CPT Sao Vàng.', 'err'); return; }
       confirmOpenDoc(doc, json.name);
     } catch { toast('Không đọc được file JSON.', 'err'); }
     return;
@@ -820,7 +820,7 @@ function meshList(root) {
 }
 function hexToRgb01(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 function toOBJ(root, base) {
-  const out = ['# Xưởng Bản Vẽ 3D · đơn vị mét · trục Y hướng lên', `mtllib ${base}.mtl`];
+  const out = ['# CPT Sao Vàng · đơn vị mét · trục Y hướng lên', `mtllib ${base}.mtl`];
   const mats = new Map();
   let vo = 1;
   const v = new THREE.Vector3(), nm = new THREE.Matrix3();
@@ -844,7 +844,7 @@ function toOBJ(root, base) {
     }
     vo += pos.count;
   }
-  const mtl = ['# Xưởng Bản Vẽ 3D'];
+  const mtl = ['# CPT Sao Vàng'];
   for (const [name, mat] of mats) {
     const [r, g, b] = hexToRgb01('#' + (mat?.color ? mat.color.getHexString() : 'cccccc'));
     mtl.push('newmtl ' + name, `Kd ${r.toFixed(4)} ${g.toFixed(4)} ${b.toFixed(4)}`, 'Ka 0 0 0', 'Ks 0.05 0.05 0.05', `d ${(mat?.opacity ?? 1).toFixed(3)}`, 'illum 2', '');
@@ -899,7 +899,7 @@ function toDXF(root) {
     }
     if (notes.length) { layers.set('TEN_PHONG', 7); layers.set('KICH_THUOC', 1); }
   }
-  p(999, 'Xuong Ban Ve 3D - don vi met');
+  p(999, 'CPT Sao Vang - don vi met');
   p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1009'); p(9, '$INSUNITS'); p(70, 6); p(0, 'ENDSEC');
   p(0, 'SECTION'); p(2, 'TABLES');
   p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 1); p(0, 'LTYPE'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0); p(0, 'ENDTAB');

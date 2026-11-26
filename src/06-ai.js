@@ -3,7 +3,7 @@
 // =====================================================================
 const aiUI = { chat: $('#chat'), input: $('#ai-input'), send: $('#ai-send'), stop: $('#ai-stop'), note: $('#ai-note'), sugs: $('#ai-sugs') };
 const ai = { turns: [], busy: false, ctl: null, tools: true, off: false };
-const AI_RULES = `Bạn là trợ lý dựng hình trong "Xưởng Bản Vẽ 3D", một trình chỉnh sửa bản vẽ kiến trúc 3D trên web. Người dùng nói tiếng Việt.
+const AI_RULES = `Bạn là trợ lý dựng hình trong "CPT Sao Vàng", một trình chỉnh sửa bản vẽ kiến trúc 3D trên web. Người dùng nói tiếng Việt.
 
 Quy ước bản vẽ:
 - Trục X hướng Đông, trục Y hướng Nam, trục Z hướng lên. Đơn vị mét.

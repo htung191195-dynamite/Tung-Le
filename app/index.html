@@ -1,4 +1,4 @@
-<title>Xưởng Bản Vẽ 3D</title>
+<title>CPT Sao Vàng</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications", "menu-bar"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -371,9 +371,9 @@ dialog::backdrop { background: rgba(10, 16, 18, 0.45); }
 
 <div id="app">
   <header class="topbar">
-    <div class="brand" aria-label="Xưởng Bản Vẽ 3D">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="var(--accent)"/><path d="M16 6.5 7.5 11v10L16 25.5l8.5-4.5V11z" fill="none" stroke="var(--on-accent)" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 11 16 15.5l8.5-4.5M16 15.5v10" fill="none" stroke="var(--on-accent)" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 28h9" stroke="var(--sel)" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>Xưởng Bản Vẽ 3D</span>
+    <div class="brand" aria-label="CPT Sao Vàng">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#b3261e"/><path d="M16.00 6.60 L18.41 13.28 L25.51 13.51 L19.90 17.87 L21.88 24.69 L16.00 20.70 L10.12 24.69 L12.10 17.87 L6.49 13.51 L13.59 13.28 Z" fill="#ffd23f"/></svg>
+      <span>CPT Sao Vàng</span>
     </div>
     <div class="proj">
       <input id="proj-name" type="text" aria-label="Tên dự án" value="Dự án mới" spellcheck="false">
@@ -1130,7 +1130,7 @@ function validDoc(doc) { return doc && typeof doc === 'object' && doc.format ===
 
 /** Thay toàn bộ cảnh bằng tài liệu doc. */
 function loadDoc(doc, { keepView = false } = {}) {
-  if (!validDoc(doc)) throw new Error('File không phải dự án Xưởng Bản Vẽ 3D');
+  if (!validDoc(doc)) throw new Error('File không phải dự án CPT Sao Vàng');
   gizmo.detach();
   setSelection([], { silent: true });
   context = world;
@@ -2415,7 +2415,7 @@ $('#btn-export').addEventListener('click', (e) => {
     <button class="mi" type="button" data-v="dxf">${icon('cube')}<span>DXF 3D<small>AutoCAD, mỗi vật liệu một lớp</small></span></button>
     <button class="mi" type="button" data-v="stl">${icon('cube')}<span>STL<small>In 3D, trục Z hướng lên</small></span></button>
     <button class="mi" type="button" data-v="png">${icon('image')}<span>Ảnh PNG khung nhìn</span></button>
-    <button class="mi" type="button" data-v="json">${icon('folder')}<span>File dự án .json<small>Mở lại đầy đủ trong Xưởng Bản Vẽ 3D</small></span></button>
+    <button class="mi" type="button" data-v="json">${icon('folder')}<span>File dự án .json<small>Mở lại đầy đủ trong CPT Sao Vàng</small></span></button>
     <p class="note" style="margin:6px 8px">GLB, OBJ, DXF, STL được nén trong file .zip.</p>`, (v, m) => {
     if (v === 'only') return;
     const only = !!m.querySelector('#ex-only')?.checked;
@@ -2586,7 +2586,7 @@ async function importFiles(fileList) {
   if (json && files.length === 1) {
     try {
       const doc = JSON.parse(await json.text());
-      if (!validDoc(doc)) { toast('File JSON này không phải dự án Xưởng Bản Vẽ 3D.', 'err'); return; }
+      if (!validDoc(doc)) { toast('File JSON này không phải dự án CPT Sao Vàng.', 'err'); return; }
       confirmOpenDoc(doc, json.name);
     } catch { toast('Không đọc được file JSON.', 'err'); }
     return;
@@ -2644,7 +2644,7 @@ function meshList(root) {
 }
 function hexToRgb01(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 function toOBJ(root, base) {
-  const out = ['# Xưởng Bản Vẽ 3D · đơn vị mét · trục Y hướng lên', `mtllib ${base}.mtl`];
+  const out = ['# CPT Sao Vàng · đơn vị mét · trục Y hướng lên', `mtllib ${base}.mtl`];
   const mats = new Map();
   let vo = 1;
   const v = new THREE.Vector3(), nm = new THREE.Matrix3();
@@ -2668,7 +2668,7 @@ function toOBJ(root, base) {
     }
     vo += pos.count;
   }
-  const mtl = ['# Xưởng Bản Vẽ 3D'];
+  const mtl = ['# CPT Sao Vàng'];
   for (const [name, mat] of mats) {
     const [r, g, b] = hexToRgb01('#' + (mat?.color ? mat.color.getHexString() : 'cccccc'));
     mtl.push('newmtl ' + name, `Kd ${r.toFixed(4)} ${g.toFixed(4)} ${b.toFixed(4)}`, 'Ka 0 0 0', 'Ks 0.05 0.05 0.05', `d ${(mat?.opacity ?? 1).toFixed(3)}`, 'illum 2', '');
@@ -2723,7 +2723,7 @@ function toDXF(root) {
     }
     if (notes.length) { layers.set('TEN_PHONG', 7); layers.set('KICH_THUOC', 1); }
   }
-  p(999, 'Xuong Ban Ve 3D - don vi met');
+  p(999, 'CPT Sao Vang - don vi met');
   p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1009'); p(9, '$INSUNITS'); p(70, 6); p(0, 'ENDSEC');
   p(0, 'SECTION'); p(2, 'TABLES');
   p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 1); p(0, 'LTYPE'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0); p(0, 'ENDTAB');
@@ -3427,13 +3427,13 @@ function renderHome() {
   } else {
     const bl = !!(sd && sd.blender);
     h += `<div class="sec"><h2>Gửi lệnh cho máy nhà</h2><p class="note">Lệnh dùng bản đã lưu của dự án <b>${esc(project.name)}</b> và góc nhìn hiện tại.</p><div class="acts">`;
-    h += act('save', 'down', 'Lưu bản vẽ về máy', 'GLB, OBJ, DXF, STL hoặc .json vào thư mục Xưởng 3D');
+    h += act('save', 'down', 'Lưu bản vẽ về máy', 'GLB, OBJ, DXF, STL hoặc .json vào thư mục Xuong3D');
     h += act('openBlender', 'cube', 'Mở bằng Blender', bl ? 'Tạo file .blend có sẵn camera theo góc nhìn này' : 'Cần cài Blender trên máy nhà', !bl);
     h += act('openApp', 'export', 'Mở bằng phần mềm khác', 'DXF cho AutoCAD, OBJ cho SketchUp, 3ds Max');
     h += act('render', 'image', 'Render ảnh', bl ? 'Blender EEVEE hoặc Cycles, gửi ảnh về đây' : 'Cần cài Blender trên máy nhà', !bl);
     h += act('convert', 'refresh', 'Xuất .blend, .fbx', bl ? 'Chuyển định dạng bằng Blender' : 'Cần cài Blender trên máy nhà', !bl);
     h += act('screenshot', 'pc', 'Chụp màn hình máy nhà', 'Xem máy nhà đang hiện gì');
-    h += act('fetch', 'import', 'Lấy file từ máy nhà', 'Nhập mô hình trong thư mục Xưởng 3D');
+    h += act('fetch', 'import', 'Lấy file từ máy nhà', 'Nhập mô hình trong thư mục Xuong3D');
     h += act('presets', 'play', 'Lệnh của tôi', sd && sd.presets && sd.presets.length ? sd.presets.length + ' lệnh đặt sẵn ở máy nhà' : 'Đặt lệnh tại máy nhà', !(sd && sd.presets && sd.presets.length));
     h += '</div></div>';
     h += `<div class="sec"><h2>Việc đã gửi<span class="sp"></span>${home.jobs.length ? `<button class="btn sm" type="button" data-h="clear">Xoá việc đã xong</button>` : ''}</h2>${jobsHTML()}</div>`;
@@ -3460,11 +3460,11 @@ function jobsHTML() {
 function setupHTML() {
   let h = `<div class="sec"><h2>Cách bật trạm máy nhà</h2>`;
   if (home.installState === 'available') h += `<p class="note">Máy này đang chạy ứng dụng Claude: có thể cài trạm ngay tại đây.</p><button class="btn pri" type="button" data-h="install">${icon('pc')}Cài làm ứng dụng trên máy này</button>`;
-  else if (home.installState === 'installed') h += `<p class="note">Máy này đã cài ứng dụng Xưởng Bản Vẽ 3D. Mở ứng dụng đó rồi vào thẻ Máy nhà để bật trạm.</p>`;
+  else if (home.installState === 'installed') h += `<p class="note">Máy này đã cài ứng dụng CPT Sao Vàng. Mở ứng dụng đó rồi vào thẻ Máy nhà để bật trạm.</p>`;
   h += `<ol class="note" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
     <li>Trên máy tính ở nhà, mở <b>ứng dụng Claude</b> (bản máy tính) và mở artifact này.</li>
     <li>Bấm <b>Cài làm ứng dụng</b> trong thẻ này, hoặc menu ⋯ của artifact → <b>Install as app</b>.</li>
-    <li>Mở ứng dụng <b>Xưởng Bản Vẽ 3D</b> vừa cài → thẻ <b>Máy nhà</b> → <b>Bật trạm</b> → <b>Cho phép</b> truy cập máy.</li>
+    <li>Mở ứng dụng <b>CPT Sao Vàng</b> vừa cài → thẻ <b>Máy nhà</b> → <b>Bật trạm</b> → <b>Cho phép</b> truy cập máy.</li>
     <li>Để ứng dụng mở (thu nhỏ cũng được). Lệnh gửi từ điện thoại hay máy cơ quan sẽ chạy ở máy nhà.</li></ol>
     <p class="note">Trạm chỉ chạy các lệnh có sẵn ở trên và lệnh do bạn tự đặt tại máy nhà. Nó làm việc trong thư mục <b>Xuong3D</b> ở thư mục người dùng. Có Blender (miễn phí) thì dùng thêm được render và file .blend.</p>
     <p class="note">Muốn Claude trực tiếp thao tác máy nhà (chạy lệnh, mở phần mềm, sửa file): bật <b>Remote Control</b> trong ứng dụng Claude: Cài đặt → Claude Code → Remote Control.</p></div>`;
@@ -3498,7 +3498,7 @@ homeEl.addEventListener('click', async (e) => {
     case 'perms': cap.desktop.permissions.manage().catch(() => toast('Mở quyền trong menu của ứng dụng.')); return;
   }
 });
-const FMT_NOTE = { glb: 'Blender, web, Windows 3D Viewer', obj: 'SketchUp, 3ds Max, Rhino', dxf: 'AutoCAD, BricsCAD', stl: 'In 3D', json: 'Dự án Xưởng Bản Vẽ 3D', blend: 'Blender, có camera và nắng', fbx: '3ds Max, Maya, Unreal, Unity', usdz: 'Apple, Omniverse', ply: 'Đám mây điểm, MeshLab' };
+const FMT_NOTE = { glb: 'Blender, web, Windows 3D Viewer', obj: 'SketchUp, 3ds Max, Rhino', dxf: 'AutoCAD, BricsCAD', stl: 'In 3D', json: 'Dự án CPT Sao Vàng', blend: 'Blender, có camera và nắng', fbx: '3ds Max, Maya, Unreal, Unity', usdz: 'Apple, Omniverse', ply: 'Đám mây điểm, MeshLab' };
 function pickFormat(title, fmts, done, note = '') {
   openDialog(title, `${note ? `<p class="note">${esc(note)}</p>` : ''}<div class="acts">${fmts.map((f) => `<button class="act" type="button" data-fmt="${f}"><b>.${f}</b><small>${esc(FMT_NOTE[f] || '')}</small></button>`).join('')}</div>`, [{ label: 'Huỷ' }]);
   dlg.querySelector('.acts').onclick = (ev) => { const b = ev.target.closest('[data-fmt]'); if (b) { dlg.close(); done(b.dataset.fmt); } };
@@ -3552,7 +3552,7 @@ async function installApp(btn) {
   btn.disabled = true;
   try {
     const r = await cap.desktop.install.request();
-    if (r === 'installed') toast('Đang cài ứng dụng. Mở ứng dụng Xưởng Bản Vẽ 3D rồi vào thẻ Máy nhà để bật trạm.', 'info', 8000);
+    if (r === 'installed') toast('Đang cài ứng dụng. Mở ứng dụng CPT Sao Vàng rồi vào thẻ Máy nhà để bật trạm.', 'info', 8000);
     else if (r === 'cancelled') toast('Đã huỷ cài đặt.');
     else toast('Chưa cài được ở đây (' + r + ').', 'err');
   } catch (e) { toast('Không cài được: ' + e.message, 'err'); }
@@ -3607,13 +3607,12 @@ function drawAppIcon(size = 256) {
   c.width = c.height = size;
   const g = c.getContext('2d');
   const s = size / 32;
-  g.fillStyle = '#0d5661';
+  g.fillStyle = '#b3261e';
   g.beginPath(); g.roundRect(s, s, 30 * s, 30 * s, 7 * s); g.fill();
-  g.strokeStyle = '#ffffff'; g.lineWidth = 1.8 * s; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(16 * s, 6.5 * s); g.lineTo(7.5 * s, 11 * s); g.lineTo(7.5 * s, 21 * s); g.lineTo(16 * s, 25.5 * s); g.lineTo(24.5 * s, 21 * s); g.lineTo(24.5 * s, 11 * s); g.closePath(); g.stroke();
-  g.beginPath(); g.moveTo(7.5 * s, 11 * s); g.lineTo(16 * s, 15.5 * s); g.lineTo(24.5 * s, 11 * s); g.moveTo(16 * s, 15.5 * s); g.lineTo(16 * s, 25.5 * s); g.stroke();
-  g.strokeStyle = '#d97b12'; g.lineWidth = 2 * s; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(4 * s, 28 * s); g.lineTo(13 * s, 28 * s); g.stroke();
+  g.fillStyle = '#ffd23f';
+  g.beginPath();
+  [[16.00, 6.60], [18.41, 13.28], [25.51, 13.51], [19.90, 17.87], [21.88, 24.69], [16.00, 20.70], [10.12, 24.69], [12.10, 17.87], [6.49, 13.51], [13.59, 13.28]].forEach(([x, y], i) => (i ? g.lineTo(x * s, y * s) : g.moveTo(x * s, y * s)));
+  g.closePath(); g.fill();
   return c.toDataURL('image/png');
 }
 function drawTrayIcon() {
@@ -3686,7 +3685,7 @@ async function setTray() {
     if ((await d.permissions.state('menu-bar')) !== 'granted') return;
     await d.tray.set({
       icon: drawTrayIcon(), iconIsTemplate: true, toolTip: 'Trạm máy nhà đang nhận lệnh',
-      menu: [{ label: 'Mở Xưởng Bản Vẽ 3D', click: () => d.window.show().catch(() => {}) }, { type: 'separator' }, { label: 'Tắt trạm', click: () => stopStation() }],
+      menu: [{ label: 'Mở CPT Sao Vàng', click: () => d.window.show().catch(() => {}) }, { type: 'separator' }, { label: 'Tắt trạm', click: () => stopStation() }],
     });
   } catch (e) { console.warn('tray', e); }
 }
@@ -3812,7 +3811,7 @@ async function processJob(id, job) {
     delete result.message;
     await ref.update({ status: 'done', finishedAt: Date.now(), result, message: String(message).slice(0, 500) });
     homeLog('Xong: ' + JOB_LABEL[job.type]);
-    notify('Xưởng Bản Vẽ 3D: ' + JOB_LABEL[job.type] + ' · ' + message);
+    notify('CPT Sao Vàng: ' + JOB_LABEL[job.type] + ' · ' + message);
   } catch (e) {
     console.error(e);
     await ref.update({ status: 'error', finishedAt: Date.now(), message: String(e.message || e).slice(0, 500) }).catch(() => {});
@@ -3984,7 +3983,7 @@ async function openFolder() {
 }
 
 // ---------- kịch bản Blender (ghi ra thư mục .xuong3d khi cần) ----------
-const BLENDER_PY = String.raw`# Xuong Ban Ve 3D - kich ban Blender: nhap GLB, dat camera/nang, render hoac luu dinh dang khac.
+const BLENDER_PY = String.raw`# CPT Sao Vang - kich ban Blender: nhap GLB, dat camera/nang, render hoac luu dinh dang khac.
 import bpy, sys, json, math
 from mathutils import Vector
 
@@ -4161,7 +4160,7 @@ else:
 // =====================================================================
 const aiUI = { chat: $('#chat'), input: $('#ai-input'), send: $('#ai-send'), stop: $('#ai-stop'), note: $('#ai-note'), sugs: $('#ai-sugs') };
 const ai = { turns: [], busy: false, ctl: null, tools: true, off: false };
-const AI_RULES = `Bạn là trợ lý dựng hình trong "Xưởng Bản Vẽ 3D", một trình chỉnh sửa bản vẽ kiến trúc 3D trên web. Người dùng nói tiếng Việt.
+const AI_RULES = `Bạn là trợ lý dựng hình trong "CPT Sao Vàng", một trình chỉnh sửa bản vẽ kiến trúc 3D trên web. Người dùng nói tiếng Việt.
 
 Quy ước bản vẽ:
 - Trục X hướng Đông, trục Y hướng Nam, trục Z hướng lên. Đơn vị mét.

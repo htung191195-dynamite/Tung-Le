@@ -1,7 +1,7 @@
 # Tung-Le
 All man do
 
-## Xưởng Bản Vẽ 3D
+## CPT Sao Vàng
 
 Trình chỉnh sửa bản vẽ kiến trúc 3D chạy trên web, đăng dưới dạng artifact của Claude:
 **https://claude.ai/artifact/EFg4kGhH7ZqrW3pZYcZXw7**
@@ -31,7 +31,7 @@ Mở trên điện thoại, máy cơ quan hay máy nhà đều cùng một dự 
 ```mermaid
 flowchart LR
   subgraph Xa["Điện thoại / máy cơ quan"]
-    A[Xưởng Bản Vẽ 3D<br/>trên claude.ai]
+    A[CPT Sao Vàng<br/>trên claude.ai]
   end
   subgraph Claude["Dịch vụ artifact của Claude"]
     DB[(Cơ sở dữ liệu<br/>projects · jobs · station)]
@@ -39,7 +39,7 @@ flowchart LR
     PHONG((Phòng trực tuyến<br/>máy nhà online?))
   end
   subgraph Nha["Máy tính ở nhà"]
-    B[Ứng dụng Xưởng Bản Vẽ 3D<br/>cài từ Claude desktop]
+    B[Ứng dụng CPT Sao Vàng<br/>cài từ Claude desktop]
     FS[[Thư mục ~/Xuong3D]]
     BL[Blender · AutoCAD · SketchUp]
   end
@@ -63,7 +63,7 @@ flowchart LR
 
 1. Trên máy tính ở nhà, mở **ứng dụng Claude** (bản máy tính) và mở artifact.
 2. Thẻ **Máy nhà** → **Cài làm ứng dụng** (hoặc menu ⋯ của artifact → *Install as app*).
-3. Mở ứng dụng **Xưởng Bản Vẽ 3D** vừa cài → thẻ **Máy nhà** → **Bật trạm** → **Cho phép**.
+3. Mở ứng dụng **CPT Sao Vàng** vừa cài → thẻ **Máy nhà** → **Bật trạm** → **Cho phép**.
 4. Để ứng dụng mở (thu nhỏ cũng được). Có [Blender](https://www.blender.org/download/) thì dùng thêm được render và file .blend; trạm tự tìm Blender ở chỗ cài mặc định.
 
 Sau mỗi lần artifact được cập nhật, ứng dụng hỏi lại quyền truy cập máy một lần (quy định của Claude desktop): cần bấm **Cho phép** tại máy nhà.

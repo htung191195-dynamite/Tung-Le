@@ -311,7 +311,7 @@ function validDoc(doc) { return doc && typeof doc === 'object' && doc.format ===
 
 /** Thay toàn bộ cảnh bằng tài liệu doc. */
 function loadDoc(doc, { keepView = false } = {}) {
-  if (!validDoc(doc)) throw new Error('File không phải dự án Xưởng Bản Vẽ 3D');
+  if (!validDoc(doc)) throw new Error('File không phải dự án CPT Sao Vàng');
   gizmo.detach();
   setSelection([], { silent: true });
   context = world;

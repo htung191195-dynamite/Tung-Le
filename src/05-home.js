@@ -115,13 +115,13 @@ function renderHome() {
   } else {
     const bl = !!(sd && sd.blender);
     h += `<div class="sec"><h2>Gửi lệnh cho máy nhà</h2><p class="note">Lệnh dùng bản đã lưu của dự án <b>${esc(project.name)}</b> và góc nhìn hiện tại.</p><div class="acts">`;
-    h += act('save', 'down', 'Lưu bản vẽ về máy', 'GLB, OBJ, DXF, STL hoặc .json vào thư mục Xưởng 3D');
+    h += act('save', 'down', 'Lưu bản vẽ về máy', 'GLB, OBJ, DXF, STL hoặc .json vào thư mục Xuong3D');
     h += act('openBlender', 'cube', 'Mở bằng Blender', bl ? 'Tạo file .blend có sẵn camera theo góc nhìn này' : 'Cần cài Blender trên máy nhà', !bl);
     h += act('openApp', 'export', 'Mở bằng phần mềm khác', 'DXF cho AutoCAD, OBJ cho SketchUp, 3ds Max');
     h += act('render', 'image', 'Render ảnh', bl ? 'Blender EEVEE hoặc Cycles, gửi ảnh về đây' : 'Cần cài Blender trên máy nhà', !bl);
     h += act('convert', 'refresh', 'Xuất .blend, .fbx', bl ? 'Chuyển định dạng bằng Blender' : 'Cần cài Blender trên máy nhà', !bl);
     h += act('screenshot', 'pc', 'Chụp màn hình máy nhà', 'Xem máy nhà đang hiện gì');
-    h += act('fetch', 'import', 'Lấy file từ máy nhà', 'Nhập mô hình trong thư mục Xưởng 3D');
+    h += act('fetch', 'import', 'Lấy file từ máy nhà', 'Nhập mô hình trong thư mục Xuong3D');
     h += act('presets', 'play', 'Lệnh của tôi', sd && sd.presets && sd.presets.length ? sd.presets.length + ' lệnh đặt sẵn ở máy nhà' : 'Đặt lệnh tại máy nhà', !(sd && sd.presets && sd.presets.length));
     h += '</div></div>';
     h += `<div class="sec"><h2>Việc đã gửi<span class="sp"></span>${home.jobs.length ? `<button class="btn sm" type="button" data-h="clear">Xoá việc đã xong</button>` : ''}</h2>${jobsHTML()}</div>`;
@@ -148,11 +148,11 @@ function jobsHTML() {
 function setupHTML() {
   let h = `<div class="sec"><h2>Cách bật trạm máy nhà</h2>`;
   if (home.installState === 'available') h += `<p class="note">Máy này đang chạy ứng dụng Claude: có thể cài trạm ngay tại đây.</p><button class="btn pri" type="button" data-h="install">${icon('pc')}Cài làm ứng dụng trên máy này</button>`;
-  else if (home.installState === 'installed') h += `<p class="note">Máy này đã cài ứng dụng Xưởng Bản Vẽ 3D. Mở ứng dụng đó rồi vào thẻ Máy nhà để bật trạm.</p>`;
+  else if (home.installState === 'installed') h += `<p class="note">Máy này đã cài ứng dụng CPT Sao Vàng. Mở ứng dụng đó rồi vào thẻ Máy nhà để bật trạm.</p>`;
   h += `<ol class="note" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
     <li>Trên máy tính ở nhà, mở <b>ứng dụng Claude</b> (bản máy tính) và mở artifact này.</li>
     <li>Bấm <b>Cài làm ứng dụng</b> trong thẻ này, hoặc menu ⋯ của artifact → <b>Install as app</b>.</li>
-    <li>Mở ứng dụng <b>Xưởng Bản Vẽ 3D</b> vừa cài → thẻ <b>Máy nhà</b> → <b>Bật trạm</b> → <b>Cho phép</b> truy cập máy.</li>
+    <li>Mở ứng dụng <b>CPT Sao Vàng</b> vừa cài → thẻ <b>Máy nhà</b> → <b>Bật trạm</b> → <b>Cho phép</b> truy cập máy.</li>
     <li>Để ứng dụng mở (thu nhỏ cũng được). Lệnh gửi từ điện thoại hay máy cơ quan sẽ chạy ở máy nhà.</li></ol>
     <p class="note">Trạm chỉ chạy các lệnh có sẵn ở trên và lệnh do bạn tự đặt tại máy nhà. Nó làm việc trong thư mục <b>Xuong3D</b> ở thư mục người dùng. Có Blender (miễn phí) thì dùng thêm được render và file .blend.</p>
     <p class="note">Muốn Claude trực tiếp thao tác máy nhà (chạy lệnh, mở phần mềm, sửa file): bật <b>Remote Control</b> trong ứng dụng Claude: Cài đặt → Claude Code → Remote Control.</p></div>`;
@@ -186,7 +186,7 @@ homeEl.addEventListener('click', async (e) => {
     case 'perms': cap.desktop.permissions.manage().catch(() => toast('Mở quyền trong menu của ứng dụng.')); return;
   }
 });
-const FMT_NOTE = { glb: 'Blender, web, Windows 3D Viewer', obj: 'SketchUp, 3ds Max, Rhino', dxf: 'AutoCAD, BricsCAD', stl: 'In 3D', json: 'Dự án Xưởng Bản Vẽ 3D', blend: 'Blender, có camera và nắng', fbx: '3ds Max, Maya, Unreal, Unity', usdz: 'Apple, Omniverse', ply: 'Đám mây điểm, MeshLab' };
+const FMT_NOTE = { glb: 'Blender, web, Windows 3D Viewer', obj: 'SketchUp, 3ds Max, Rhino', dxf: 'AutoCAD, BricsCAD', stl: 'In 3D', json: 'Dự án CPT Sao Vàng', blend: 'Blender, có camera và nắng', fbx: '3ds Max, Maya, Unreal, Unity', usdz: 'Apple, Omniverse', ply: 'Đám mây điểm, MeshLab' };
 function pickFormat(title, fmts, done, note = '') {
   openDialog(title, `${note ? `<p class="note">${esc(note)}</p>` : ''}<div class="acts">${fmts.map((f) => `<button class="act" type="button" data-fmt="${f}"><b>.${f}</b><small>${esc(FMT_NOTE[f] || '')}</small></button>`).join('')}</div>`, [{ label: 'Huỷ' }]);
   dlg.querySelector('.acts').onclick = (ev) => { const b = ev.target.closest('[data-fmt]'); if (b) { dlg.close(); done(b.dataset.fmt); } };
@@ -240,7 +240,7 @@ async function installApp(btn) {
   btn.disabled = true;
   try {
     const r = await cap.desktop.install.request();
-    if (r === 'installed') toast('Đang cài ứng dụng. Mở ứng dụng Xưởng Bản Vẽ 3D rồi vào thẻ Máy nhà để bật trạm.', 'info', 8000);
+    if (r === 'installed') toast('Đang cài ứng dụng. Mở ứng dụng CPT Sao Vàng rồi vào thẻ Máy nhà để bật trạm.', 'info', 8000);
     else if (r === 'cancelled') toast('Đã huỷ cài đặt.');
     else toast('Chưa cài được ở đây (' + r + ').', 'err');
   } catch (e) { toast('Không cài được: ' + e.message, 'err'); }
@@ -295,13 +295,12 @@ function drawAppIcon(size = 256) {
   c.width = c.height = size;
   const g = c.getContext('2d');
   const s = size / 32;
-  g.fillStyle = '#0d5661';
+  g.fillStyle = '#b3261e';
   g.beginPath(); g.roundRect(s, s, 30 * s, 30 * s, 7 * s); g.fill();
-  g.strokeStyle = '#ffffff'; g.lineWidth = 1.8 * s; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(16 * s, 6.5 * s); g.lineTo(7.5 * s, 11 * s); g.lineTo(7.5 * s, 21 * s); g.lineTo(16 * s, 25.5 * s); g.lineTo(24.5 * s, 21 * s); g.lineTo(24.5 * s, 11 * s); g.closePath(); g.stroke();
-  g.beginPath(); g.moveTo(7.5 * s, 11 * s); g.lineTo(16 * s, 15.5 * s); g.lineTo(24.5 * s, 11 * s); g.moveTo(16 * s, 15.5 * s); g.lineTo(16 * s, 25.5 * s); g.stroke();
-  g.strokeStyle = '#d97b12'; g.lineWidth = 2 * s; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(4 * s, 28 * s); g.lineTo(13 * s, 28 * s); g.stroke();
+  g.fillStyle = '#ffd23f';
+  g.beginPath();
+  [[16.00, 6.60], [18.41, 13.28], [25.51, 13.51], [19.90, 17.87], [21.88, 24.69], [16.00, 20.70], [10.12, 24.69], [12.10, 17.87], [6.49, 13.51], [13.59, 13.28]].forEach(([x, y], i) => (i ? g.lineTo(x * s, y * s) : g.moveTo(x * s, y * s)));
+  g.closePath(); g.fill();
   return c.toDataURL('image/png');
 }
 function drawTrayIcon() {
@@ -374,7 +373,7 @@ async function setTray() {
     if ((await d.permissions.state('menu-bar')) !== 'granted') return;
     await d.tray.set({
       icon: drawTrayIcon(), iconIsTemplate: true, toolTip: 'Trạm máy nhà đang nhận lệnh',
-      menu: [{ label: 'Mở Xưởng Bản Vẽ 3D', click: () => d.window.show().catch(() => {}) }, { type: 'separator' }, { label: 'Tắt trạm', click: () => stopStation() }],
+      menu: [{ label: 'Mở CPT Sao Vàng', click: () => d.window.show().catch(() => {}) }, { type: 'separator' }, { label: 'Tắt trạm', click: () => stopStation() }],
     });
   } catch (e) { console.warn('tray', e); }
 }
@@ -500,7 +499,7 @@ async function processJob(id, job) {
     delete result.message;
     await ref.update({ status: 'done', finishedAt: Date.now(), result, message: String(message).slice(0, 500) });
     homeLog('Xong: ' + JOB_LABEL[job.type]);
-    notify('Xưởng Bản Vẽ 3D: ' + JOB_LABEL[job.type] + ' · ' + message);
+    notify('CPT Sao Vàng: ' + JOB_LABEL[job.type] + ' · ' + message);
   } catch (e) {
     console.error(e);
     await ref.update({ status: 'error', finishedAt: Date.now(), message: String(e.message || e).slice(0, 500) }).catch(() => {});
@@ -672,7 +671,7 @@ async function openFolder() {
 }
 
 // ---------- kịch bản Blender (ghi ra thư mục .xuong3d khi cần) ----------
-const BLENDER_PY = String.raw`# Xuong Ban Ve 3D - kich ban Blender: nhap GLB, dat camera/nang, render hoac luu dinh dang khac.
+const BLENDER_PY = String.raw`# CPT Sao Vang - kich ban Blender: nhap GLB, dat camera/nang, render hoac luu dinh dang khac.
 import bpy, sys, json, math
 from mathutils import Vector
 

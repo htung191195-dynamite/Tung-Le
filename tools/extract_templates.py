@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chuyển dữ liệu khối (#du-lieu) trong các artifact nhà 3D thành mẫu dự án Xưởng Bản Vẽ 3D.
+"""Chuyển dữ liệu khối (#du-lieu) trong các artifact nhà 3D thành mẫu dự án CPT Sao Vàng.
 
 Cách dùng:
   python3 -I tools/extract_templates.py <file-artifact.html> <ten-mau> <file-ra.json>
