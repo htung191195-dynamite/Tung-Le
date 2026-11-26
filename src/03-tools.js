@@ -767,6 +767,8 @@ async function importFiles(fileList) {
     } catch { toast('Không đọc được file JSON.', 'err'); }
     return;
   }
+  const scans = files.filter((f) => SCAN_RE.test(f.name));
+  if (scans.length) { for (const f of scans) await openScanFile(f); if (scans.length === files.length) return; }
   const mtl = files.find((f) => /\.mtl$/i.test(f.name));
   const mtlText = mtl ? await mtl.text() : null;
   const models = files.filter((f) => /\.(glb|gltf|obj|stl|fbx|dae)$/i.test(f.name));

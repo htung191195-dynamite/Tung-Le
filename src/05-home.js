@@ -205,7 +205,7 @@ function renderDialog() {
 }
 function fetchDialog() {
   const files = (home.stationDoc && home.stationDoc.files) || [];
-  const models = files.filter((f) => /\.(glb|gltf|obj|stl|fbx|dae|json)$/i.test(f.path));
+  const models = files.filter((f) => /\.(glb|gltf|obj|stl|fbx|dae|json|ply|las|usdz|xyz|pts)$/i.test(f.path));
   openDialog('Lấy file từ máy nhà', `<p class="note">File trong thư mục ${esc(home.stationDoc?.folder || 'Xuong3D')} trên máy nhà. Chép thêm file .glb, .obj, .stl, .fbx, .dae (ví dụ xuất từ SketchUp) vào đó rồi bấm Làm mới.</p>
     ${models.length ? `<div class="flist">${models.slice(0, 120).map((f, i) => `<div class="fitem"><span>${esc(f.path)}</span><small>${fmtBytes(f.size)}</small><button class="btn sm" type="button" data-fi="${i}">Lấy về</button></div>`).join('')}</div>` : '<p class="empty">Chưa thấy file mô hình nào.</p>'}`,
   [{ label: 'Làm mới danh sách', run: () => { createJob('listFiles'); } }, { label: 'Đóng' }]);
@@ -232,6 +232,7 @@ async function importJobResult(j, btn) {
     const bytes = await fetchAssetBytes(j.result.asset);
     const name = j.result.name || 'mo-hinh.glb';
     if (/\.json$/i.test(name)) { const doc = JSON.parse(new TextDecoder().decode(bytes)); if (validDoc(doc)) confirmOpenDoc(doc, name); else toast('File JSON không phải dự án.', 'err'); }
+    else if (SCAN_RE.test(name)) await openScanBytes(name, bytes);
     else await importModelBytes(name, bytes);
   } catch (e) { toast('Không nhập được: ' + e.message, 'err'); }
   btn.disabled = false;

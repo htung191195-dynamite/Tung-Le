@@ -402,6 +402,7 @@ dialog::backdrop { background: rgba(10, 16, 18, 0.45); }
         <button class="tb" type="button" id="btn-section" title="Mặt cắt ngang để xem mặt bằng" aria-pressed="false"><svg class="ic"><use href="#i-section"/></svg><span class="lbl">Mặt cắt</span></button>
       </div>
       <div class="tgroup">
+        <button class="tb" type="button" id="btn-scan" title="Dựng bản vẽ từ bản quét LiDAR"><svg class="ic"><use href="#i-ruler"/></svg><span class="lbl">Quét LiDAR</span></button>
         <button class="tb" type="button" id="btn-import" title="Nhập file 3D"><svg class="ic"><use href="#i-import"/></svg><span class="lbl">Nhập</span></button>
         <button class="tb" type="button" id="btn-export" title="Xuất file" aria-haspopup="menu"><svg class="ic"><use href="#i-export"/></svg><span class="lbl">Xuất</span></button>
         <button class="tb" type="button" id="btn-keys" title="Phím tắt" aria-label="Phím tắt"><svg class="ic"><use href="#i-keys"/></svg></button>
@@ -475,4 +476,5 @@ dialog::backdrop { background: rgba(10, 16, 18, 0.45); }
 
 <div id="toasts" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
-<input type="file" id="file-in" multiple hidden accept=".glb,.gltf,.obj,.mtl,.stl,.fbx,.dae,.json">
+<input type="file" id="file-in" multiple hidden accept=".glb,.gltf,.obj,.mtl,.stl,.fbx,.dae,.json,.ply,.las,.xyz,.pts,.usdz,.usda,.usdc,.e57,.laz">
+<input type="file" id="scan-in" hidden accept=".ply,.las,.laz,.xyz,.pts,.txt,.csv,.usdz,.usda,.usdc,.usd,.e57,.obj,.glb,.gltf,.fbx,.dae,.stl">

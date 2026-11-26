@@ -251,13 +251,13 @@ const AI_ERR = {
   empty_completion: 'Claude không trả lời được. Thử yêu cầu ngắn hơn.',
   tools_unavailable: 'Chế độ xem này chưa cho Claude sửa bản vẽ, chỉ hỏi đáp được.',
 };
-async function aiSend(text) {
+async function aiSend(text, opt = {}) {
   text = text.trim();
   if (!text || ai.busy) return;
   if (!cap.sample) { aiBubble('msg-a', 'Trợ lý cần mở artifact trên claude.ai (đã đăng nhập).'); return; }
   aiUI.input.value = '';
   ai.turns.push({ role: 'user', content: text });
-  aiBubble('msg-u', text);
+  aiBubble('msg-u', opt.display || text);
   const out = aiBubble('msg-a', 'Đang nghĩ…');
   const ctl = new AbortController();
   ai.ctl = ctl;
@@ -269,7 +269,8 @@ async function aiSend(text) {
   const last = turns[turns.length - 1];
   const input = [{ role: 'user', content: AI_RULES }, ...turns.slice(0, -1), { role: 'user', content: `${last.content}\n\n---\nTrạng thái bản vẽ lúc này (JSON):\n${aiSceneSummary()}` }];
   try {
-    const res = await cap.sample(input, { tools, signal: ctl.signal, onText: ({ text: t }) => { out.textContent = t; aiUI.chat.scrollTop = aiUI.chat.scrollHeight; } });
+    const extra = opt.images && opt.images.length ? { images: opt.images } : {};
+    const res = await cap.sample(input, { ...extra, tools, signal: ctl.signal, onText: ({ text: t }) => { out.textContent = t; aiUI.chat.scrollTop = aiUI.chat.scrollHeight; } });
     out.textContent = res.text;
     ai.turns.push({ role: 'assistant', content: res.text.slice(0, 4000) });
     if (res.truncated) aiBubble('msg-t', 'Câu trả lời bị cắt ngắn. Hãy chia yêu cầu nhỏ hơn.');

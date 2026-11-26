@@ -129,6 +129,8 @@ const persp = new THREE.PerspectiveCamera(45, 1, 0.05, 4000);
 persp.position.set(42, 30, 52);
 const ortho = new THREE.OrthographicCamera(-20, 20, 20, -20, -5000, 5000);
 ortho.position.copy(persp.position);
+persp.layers.enable(1);
+ortho.layers.enable(1); // lớp 1: đám mây điểm quét, vẽ ra nhưng không bị tia chọn bắn trúng
 let camera = persp;
 let orthoHalf = 20;
 

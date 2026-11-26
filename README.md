@@ -22,6 +22,7 @@ Mở trên điện thoại, máy cơ quan hay máy nhà đều cùng một dự 
 | Mẫu | **Nhà vườn Nha Trang** (646 khối) và **Nhà 5 tầng Nha Trang** (1.839 khối), chuyển từ hai artifact 3D có sẵn, xếp theo tầng và loại cấu kiện |
 | Đám mây | Tự lưu, đồng bộ trực tiếp giữa các thiết bị, ảnh thu nhỏ, danh sách dự án, dọn tệp thừa |
 | Trợ lý AI | Nói bằng tiếng Việt để Claude thêm, sửa, xoá khối trên bản vẽ; mỗi lần là một bước hoàn tác; đọc được ý kiến khách hàng để sửa theo |
+| Bản quét LiDAR | Quét bằng iPhone Pro, iPad Pro (Polycam, 3D Scanner App, Scaniverse…), tải file USDZ, PLY, LAS, XYZ, OBJ, GLB lên: app tự tìm sàn, trần, hướng tường, dựng tường có độ dày, cửa đi, cửa sổ, sàn, kích thước, giữ bản quét làm nền; file quét phòng (RoomPlan) cho ra tường, cửa, đồ đạc chính xác; Claude xem ảnh mặt bằng để soát lại, đặt tên phòng và làm theo yêu cầu |
 | Ý kiến khách hàng | Ghim ý kiến của chủ nhà, khách hàng lên đúng chỗ trên mô hình kèm góc nhìn; theo dõi chưa xử lý, đã xong, ghi cách xử lý; Claude tóm tắt thành danh sách việc; khách chỉ có quyền xem gửi ý kiến qua bình luận claude.ai |
 | Google Drive (MCP) | Lưu GLB lên Drive, mở file 3D từ Drive qua kết nối Google Drive của bạn trên Claude |
 | Máy nhà | Trạm chạy trên máy tính ở nhà, nhận lệnh từ thiết bị khác |
@@ -85,7 +86,8 @@ src/04-cloud.js        năng lực artifact, dự án trên đám mây, mẫu, G
 src/05-home.js         máy nhà: gửi lệnh, trạm desktop, kịch bản Blender
 src/06-ai.js           trợ lý AI với công cụ sửa bản vẽ
 src/07-feedback.js     ý kiến khách hàng: ghim trên mô hình, trạng thái xử lý
-src/08-boot.js         khởi động
+src/08-lidar.js        đọc bản quét LiDAR, dựng tường/cửa/sàn, gửi Claude hoàn thiện
+src/09-boot.js         khởi động
 tools/build.py         ghép thành app/index.html
 tools/extract_templates.py  chuyển dữ liệu khối của artifact nhà 3D thành mẫu
 app/index.html         bản đã ghép, đăng làm artifact
@@ -100,7 +102,18 @@ python3 tools/build.py
 
 Định dạng dự án (`.json`): `{format: "xuong3d", version: 1, name, materials: {id: {n, c, r, o, mt, e}}, env, nodes: [...]}`; mỗi nút `{id, k, n, m, p, r, s, c, t, v, a, h, l}` với `k` là `box | cyl | sphere | cone | roof | wedge | group | label | dim | model`, toạ độ three.js (Y lên), kích thước khối nằm trong `s`.
 
+### Dựng bản vẽ từ bản quét LiDAR
+
+1. Quét phòng bằng app có LiDAR trên iPhone Pro hoặc iPad Pro. Chế độ quét phòng (Room) cho kết quả tốt nhất.
+2. Xuất file USDZ, PLY hoặc LAS vào ứng dụng Tệp hay iCloud.
+3. Trong CPT Sao Vàng bấm **Quét LiDAR**, chọn file, nhập cao độ mặt sàn (ví dụ 10,95 m cho tầng 4 của mẫu Nhà 5 tầng) và yêu cầu cho Claude.
+4. App dựng tường, cửa, sàn, kích thước, bật mặt cắt mặt bằng; Claude nhận ảnh mặt bằng của bản quét để soát và hoàn thiện. Mọi thay đổi hoàn tác được.
+
+Đã thử trên bản quét giả lập phòng 9 × 7 m xoay 17° (383 nghìn điểm, có nhiễu, bàn, tủ cao 2 m): nhận đúng góc 17°, trần 2,88 m (thật 2,9), 5 tường, vách dày 0,13 m (thật 0,12), cửa đi 0,95 m và 0,85 m (thật 1,0 và 0,9), cửa sổ 1,45 m (thật 1,5).
+
 ### Giới hạn hiện tại
+
+- Bản quét đám mây điểm: phòng có tường xiên (không vuông góc với hướng chính) chưa dựng được tường xiên; tủ kệ cao sát trần có thể bị nhận thành tường, Claude hoặc bạn xoá đi. File E57 và LAZ chưa đọc được.
 
 - Chưa khoét lỗ cửa trên tường (chưa có phép trừ khối); cửa sổ, cửa đi là khối đặt sát tường.
 - Mô hình nhập là một khối liền, dời/xoay/co giãn được nhưng không sửa từng mặt.

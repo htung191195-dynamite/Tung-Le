@@ -319,6 +319,7 @@ function renderProjectPanel() {
   let h = `<div class="sec"><h2>${icon('folder')}<span>Đang mở</span></h2><b>${esc(project.name)}</b>`;
   h += `<p class="note">${st.pid ? (cloud ? 'Lưu trên đám mây của artifact, tự đồng bộ giữa điện thoại, máy cơ quan và máy nhà.' : 'Lưu trong trình duyệt này.') : 'Bản nháp từ mẫu. Sửa bất kỳ chỗ nào để tự lưu thành dự án.'}${st.meta ? ` Lần lưu cuối ${fmtTime(st.meta.updatedAt)} từ ${esc(String(st.meta.savedBy || '').split('·')[0])}.` : ''}</p>`;
   h += `<div class="row"><button class="btn sm pri" type="button" data-p="save">${icon('cloud')}Lưu ngay</button><button class="btn sm" type="button" data-p="dupProj">${icon('copy')}Nhân bản dự án</button><button class="btn sm" type="button" data-p="json">${icon('down')}Tải file .json</button><button class="btn sm" type="button" data-p="openFile">${icon('import')}Mở file…</button></div></div>`;
+  h += scanSectionHTML();
   h += `<div class="sec"><h2>Tạo dự án mới</h2><div class="tpl">${TEMPLATES.map((t) => `<button class="tplb" type="button" data-tpl="${t.key}"><b>${esc(t.n)}</b><small>${esc(t.small)}</small></button>`).join('')}</div><p class="note">Hai mẫu nhà Nha Trang được chuyển từ artifact 3D của bạn: mỗi tường, kính, sàn là một khối sửa được, xếp theo tầng.</p></div>`;
   h += `<div class="sec"><h2>${cloud ? 'Dự án trên đám mây' : 'Dự án trên máy này'}<span class="sp"></span><span class="num">${list.length}</span></h2>`;
   if (!cloud) h += `<p class="note">${cap.db && !cap.canEdit ? 'Bạn đang xem với quyền chỉ đọc nên chưa lưu lên đám mây được.' : 'Chưa có đám mây ở chế độ xem này. Mở artifact trên claude.ai khi đã đăng nhập để lưu và đồng bộ.'}</p>`;
@@ -361,6 +362,8 @@ projEl.addEventListener('click', async (e) => {
     case 'driveSave': driveSaveGLB(); break;
     case 'driveOpen': driveOpenDialog(); break;
     case 'usage': showUsage(); break;
+    case 'scan': $('#scan-in').click(); break;
+    case 'scanClaude': scanAskClaude(); break;
     case 'cleanup': cleanupAssets(); break;
   }
 });
@@ -452,9 +455,9 @@ async function driveSaveGLB() {
 async function driveOpenDialog() {
   openDialog('Mở file 3D từ Google Drive', '<p class="note" id="dr-st">Đang tìm file .glb, .obj, .stl, .fbx, .dae và dự án .json…</p><div class="flist" id="dr-list" hidden></div>', [{ label: 'Đóng' }]);
   try {
-    const q = "(title contains '.glb' or title contains '.gltf' or title contains '.obj' or title contains '.stl' or title contains '.fbx' or title contains '.dae' or title contains '.json') and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
+    const q = "(title contains '.glb' or title contains '.gltf' or title contains '.obj' or title contains '.stl' or title contains '.fbx' or title contains '.dae' or title contains '.json' or title contains '.ply' or title contains '.las' or title contains '.usdz' or title contains '.xyz') and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
     const res = await cap.mcp.callTool(DRIVE, 'search_files', { query: q, pageSize: 30, orderBy: 'modifiedTime desc', excludeContentSnippets: true });
-    const files = (res.payload && Array.isArray(res.payload.files) ? res.payload.files : []).filter((f) => /\.(glb|gltf|obj|stl|fbx|dae|json)$/i.test(f.title || ''));
+    const files = (res.payload && Array.isArray(res.payload.files) ? res.payload.files : []).filter((f) => /\.(glb|gltf|obj|stl|fbx|dae|json|ply|las|usdz|xyz)$/i.test(f.title || ''));
     const stEl = $('#dr-st'), listEl = $('#dr-list');
     if (!stEl) return;
     if (!files.length) { stEl.textContent = 'Không thấy file 3D nào trên Drive của bạn.'; return; }
@@ -476,7 +479,8 @@ async function driveOpenDialog() {
         if (/\.json$/i.test(f.title)) {
           const doc = JSON.parse(new TextDecoder().decode(bytes));
           if (validDoc(doc)) confirmOpenDoc(doc, f.title); else toast('File JSON này không phải dự án.', 'err');
-        } else await importModelBytes(f.title, bytes);
+        } else if (SCAN_RE.test(f.title)) await openScanBytes(f.title, bytes);
+        else await importModelBytes(f.title, bytes);
       } catch (err) { b.disabled = false; b.textContent = 'Thử lại'; toast(err.code ? driveErrText(err) : 'Không nhập được: ' + err.message, 'err', 6000); }
     };
   } catch (e) { const s = $('#dr-st'); if (s) s.textContent = driveErrText(e); }

@@ -219,7 +219,10 @@ function loadModelInto(group, d, pending, forExport) {
   }
   const job = p.then((src) => {
     const inst = src.clone(true);
-    inst.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    inst.traverse((m) => {
+      if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; }
+      if (m.isPoints) { m.layers.set(1); m.material.size = 2.5; m.material.sizeAttenuation = false; m.material.vertexColors = !!m.geometry.attributes.color; m.material.needsUpdate = true; }
+    });
     group.add(inst);
     if (!forExport) { requestRender(); updateSelBoxes(); scheduleBoundsRefresh(); }
   }).catch((e) => {

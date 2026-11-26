@@ -92,7 +92,7 @@ async function boot(hot = {}) {
 }
 
 if (/[?&]debug\b/.test(location.search)) {
-  window.__x3d = { THREE, world, scene, project, st, cap, home, serialize, loadDoc, buildExportRoot, exportFiles, toDXF, toOBJ, gltfBytes, setTool, addItem, runAction, setSelection, nodeById, undo, redo, checkpoint, setView, setSection, importModelBytes, createJob, startStation, fb, fbEnsure, fbFocus, get selected() { return selected; }, get nodeCount() { return nodeCount; }, get history() { return history; } };
+  window.__x3d = { THREE, world, scene, project, st, cap, home, serialize, loadDoc, buildExportRoot, exportFiles, toDXF, toOBJ, gltfBytes, setTool, addItem, runAction, setSelection, nodeById, undo, redo, checkpoint, setView, setSection, importModelBytes, createJob, startStation, fb, fbEnsure, fbFocus, openScanBytes, analyzeScan, readScanBytes, scanState, scanAskClaude, scanPlanImage, aiSend, get selected() { return selected; }, get nodeCount() { return nodeCount; }, get history() { return history; } };
 }
 const hot = window.claude && window.claude.hot;
 if (hot && typeof hot.snapshot === 'function') {
