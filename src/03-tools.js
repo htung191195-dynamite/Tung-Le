@@ -245,6 +245,7 @@ cv.addEventListener('pointerup', (e) => {
   const d = down;
   down = null;
   if (moved || d.b !== 0 || d.gizmo || gizmo.dragging) return;
+  if (pinPick && pinPick(e)) return;
   if (DRAW_TOOLS.includes(tool)) {
     const r = drawPoint(e, tool === 'measure');
     if (r) commitPoint(r.p);
@@ -649,6 +650,7 @@ window.addEventListener('keydown', (e) => {
   switch (k) {
     case 'Escape':
       if (openMenuEl) { closeMenu(); break; }
+      if (pinPick) { cancelPinPick(); break; }
       if (DRAW_TOOLS.includes(tool)) { if (draw.pts.length) cancelDraw(); else setTool('move'); break; }
       if (selected.length) setSelection([]); else exitContext();
       break;

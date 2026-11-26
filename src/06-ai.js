@@ -187,6 +187,31 @@ function makeAiTools(onChange) {
       },
     },
     {
+      name: 'y_kien_khach_hang',
+      description: 'Đọc ý kiến của khách hàng về dự án đang mở: số thứ tự, khách, loại, nội dung, chỗ ghim (toạ độ x, y, z đáy như bản vẽ), trạng thái, cách đã xử lý. Dùng khi người dùng nhắc tới ý kiến, góp ý của khách.',
+      inputSchema: { type: 'object', properties: { chi_chua_xu_ly: { type: 'boolean', description: 'true để chỉ lấy ý kiến chưa xử lý' } } },
+      execute(input) {
+        return fb.items.filter((x) => !input.chi_chua_xu_ly || x.status !== 'done').slice(0, 80).map((x) => ({
+          so: x.n, khach: x.khach || '', loai: FB_KIND[x.kind] || 'Góp ý', noi_dung: x.text, noi: x.noi || 'chung',
+          diem_ghim: Array.isArray(x.p) ? { x: r2(x.p[0]), y: r2(x.p[2]), z: r2(x.p[1]) } : null,
+          trang_thai: x.status === 'done' ? 'đã xong' : 'chưa xử lý', da_xu_ly: x.reply || '',
+        }));
+      },
+    },
+    {
+      name: 'ghi_xu_ly_y_kien',
+      description: 'Sau khi đã sửa bản vẽ theo một ý kiến của khách, ghi lại cách xử lý và đánh dấu đã xong. Chỉ dùng khi người dùng yêu cầu sửa theo ý kiến đó.',
+      inputSchema: { type: 'object', required: ['so', 'cach_xu_ly'], properties: { so: { type: 'number' }, cach_xu_ly: { type: 'string' }, xong: { type: 'boolean' } } },
+      async execute(input) {
+        const it = fb.items.find((x) => x.n === Number(input.so));
+        if (!it) throw new Error('Không có ý kiến số ' + input.so);
+        if (!fbCanWrite()) throw new Error('Người xem không có quyền ghi');
+        const done = input.xong !== false;
+        await cap.db.doc('feedback/' + it.id).update({ reply: String(input.cach_xu_ly || '').slice(0, 2000), status: done ? 'done' : 'open', doneAt: done ? Date.now() : null, updatedAt: Date.now() });
+        return { da_ghi: it.n };
+      },
+    },
+    {
       name: 'chon_doi_tuong',
       description: 'Chọn và phóng khung nhìn tới các đối tượng để người dùng thấy.',
       inputSchema: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', items: { type: 'string' } } } },
@@ -264,7 +289,7 @@ async function aiSend(text) {
     }
   }
 }
-const AI_SUGS = ['Thêm 6 cột tròn đường kính 0,3 m dọc hiên phía Nam', 'Đổi màu tường sang xám nhạt', 'Thêm hàng rào cao 1,8 m quanh khu đất', 'Tầng 1 có những phòng nào?'];
+const AI_SUGS = ['Thêm 6 cột tròn đường kính 0,3 m dọc hiên phía Nam', 'Đổi màu tường sang xám nhạt', 'Sửa theo các ý kiến khách hàng chưa xử lý', 'Tầng 1 có những phòng nào?'];
 function initAI() {
   aiUI.sugs.innerHTML = AI_SUGS.map((s) => `<button class="sug" type="button">${esc(s)}</button>`).join('');
   aiUI.sugs.onclick = (e) => { const b = e.target.closest('.sug'); if (b) { aiUI.input.value = b.textContent; aiUI.input.focus(); } };

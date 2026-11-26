@@ -1,10 +1,10 @@
 // =====================================================================
 // 04 · Lưu trữ: năng lực artifact, dự án trên đám mây / máy này, mẫu, Google Drive
 // =====================================================================
-const cap = { db: null, assets: null, user: null, downloads: null, sample: null, mcp: null, room: null, desktop: null, perms: null, isOwner: false, canEdit: false, ready: false };
+const cap = { db: null, assets: null, user: null, downloads: null, sample: null, mcp: null, room: null, desktop: null, comments: null, perms: null, isOwner: false, canEdit: false, ready: false };
 const capsReady = (async () => {
   if (!window.claude || typeof window.claude.use !== 'function') { cap.ready = true; return cap; }
-  const names = { db: 'db', assets: 'assets', user: 'user', downloads: 'downloads', sample: 'sample', mcp: 'mcp', room: 'room', desktop: 'desktop', perms: 'permissions' };
+  const names = { db: 'db', assets: 'assets', user: 'user', downloads: 'downloads', sample: 'sample', mcp: 'mcp', room: 'room', desktop: 'desktop', comments: 'comments', perms: 'permissions' };
   await Promise.all(Object.entries(names).map(async ([k, n]) => { try { cap[k] = await window.claude.use(n); } catch { cap[k] = null; } }));
   if (cap.user) {
     cap.isOwner = !!(await cap.user.isOwner().catch(() => false));
@@ -129,6 +129,7 @@ async function cloudSave(force = false) {
     await cap.db.doc('projects/' + st.pid).set(meta);
     st.meta = meta;
     st.knownRev = meta.rev;
+    fbEnsure();
     if (prev.sceneAsset && prev.sceneAsset !== up.id) cap.assets.delete(prev.sceneAsset).catch(() => {});
     if (oldThumb && oldThumb !== thumbId) cap.assets.delete(oldThumb).catch(() => {});
     if (st.changeSeq === seq) { st.dirty = false; lsDel('xuong3d.draft'); }
@@ -281,6 +282,7 @@ async function deleteProject(p) {
         lsSet('xuong3d.localIndex', localIndex().filter((x) => x.pid !== p.pid));
       } else {
         await cap.db.doc('projects/' + p.pid).delete();
+        fbDeleteForProject(p.pid);
         for (const a of [p.sceneAsset, p.thumbAsset]) if (a) cap.assets?.delete(a).catch(() => {});
       }
       toast('Đã xoá ' + p.name);

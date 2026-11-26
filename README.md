@@ -21,7 +21,8 @@ Mở trên điện thoại, máy cơ quan hay máy nhà đều cùng một dự 
 | Xuất | GLB (Blender), OBJ + MTL (SketchUp, 3ds Max), DXF 3D mỗi vật liệu một lớp (AutoCAD), STL (in 3D), PNG, file dự án .json |
 | Mẫu | **Nhà vườn Nha Trang** (646 khối) và **Nhà 5 tầng Nha Trang** (1.839 khối), chuyển từ hai artifact 3D có sẵn, xếp theo tầng và loại cấu kiện |
 | Đám mây | Tự lưu, đồng bộ trực tiếp giữa các thiết bị, ảnh thu nhỏ, danh sách dự án, dọn tệp thừa |
-| Trợ lý AI | Nói bằng tiếng Việt để Claude thêm, sửa, xoá khối trên bản vẽ; mỗi lần là một bước hoàn tác |
+| Trợ lý AI | Nói bằng tiếng Việt để Claude thêm, sửa, xoá khối trên bản vẽ; mỗi lần là một bước hoàn tác; đọc được ý kiến khách hàng để sửa theo |
+| Ý kiến khách hàng | Ghim ý kiến của chủ nhà, khách hàng lên đúng chỗ trên mô hình kèm góc nhìn; theo dõi chưa xử lý, đã xong, ghi cách xử lý; Claude tóm tắt thành danh sách việc; khách chỉ có quyền xem gửi ý kiến qua bình luận claude.ai |
 | Google Drive (MCP) | Lưu GLB lên Drive, mở file 3D từ Drive qua kết nối Google Drive của bạn trên Claude |
 | Máy nhà | Trạm chạy trên máy tính ở nhà, nhận lệnh từ thiết bị khác |
 
@@ -83,7 +84,8 @@ src/03-tools.js        vẽ tường/sàn, đo, thêm khối, mặt cắt, phím
 src/04-cloud.js        năng lực artifact, dự án trên đám mây, mẫu, Google Drive
 src/05-home.js         máy nhà: gửi lệnh, trạm desktop, kịch bản Blender
 src/06-ai.js           trợ lý AI với công cụ sửa bản vẽ
-src/07-boot.js         khởi động
+src/07-feedback.js     ý kiến khách hàng: ghim trên mô hình, trạng thái xử lý
+src/08-boot.js         khởi động
 tools/build.py         ghép thành app/index.html
 tools/extract_templates.py  chuyển dữ liệu khối của artifact nhà 3D thành mẫu
 app/index.html         bản đã ghép, đăng làm artifact

@@ -105,7 +105,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tabbar { grid-area: tabs; display: flex; gap: 2px; padding: 6px 6px 0; background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow-x: auto; }
 .tab { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 7px 8px; font-size: 12.5px; border: 1px solid transparent; border-bottom: 0; border-radius: 7px 7px 0 0; background: transparent; cursor: pointer; color: var(--muted); white-space: nowrap; font-weight: 500; }
 .tab[aria-selected="true"] { color: var(--fg); background: var(--panel-2); border-color: var(--line); }
-.tab .ic { width: 16px; height: 16px; }
+.tab .ic { display: none; }
+.tab .cnt { font-family: var(--font-num); font-size: 10.5px; font-weight: 600; background: var(--sel); color: #1e1305; border-radius: 999px; padding: 0 6px; }
 .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
 .tab .dot.on { background: var(--ok); }
 #tab-tree { display: none; }
@@ -241,6 +242,22 @@ details.adv > summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 .fitem small { color: var(--muted); font-family: var(--font-num); font-size: 10.5px; }
 .preset { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 6px; }
 .log { font-family: var(--font-num); font-size: 11px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; max-height: 140px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+
+/* ý kiến khách hàng */
+.fbcard { padding: 10px; border: 1px solid var(--line); border-radius: 9px; display: flex; flex-direction: column; gap: 6px; background: var(--panel); cursor: pointer; }
+.fbcard.focus { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.fbcard .top { display: flex; align-items: center; gap: 8px; }
+.fbcard .top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.fbcard .meta { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.fbcard .txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fbcard .reply { margin: 0; padding: 6px 8px; border-left: 3px solid var(--ok); background: var(--panel-2); border-radius: 0 6px 6px 0; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pin-n, .fbpin { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: inline-grid; place-items: center; font-family: var(--font-num); font-size: 11.5px; font-weight: 600; background: var(--sel); color: #1e1305; flex: none; }
+.fbpin { pointer-events: auto; cursor: pointer; border: 2px solid var(--panel); box-shadow: var(--shadow); user-select: none; }
+.fbpin.done, .pin-n.done { background: var(--ok); color: var(--bg); }
+.fbpin.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chipb { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+.chipb[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* trợ lý */
 #panel-ai { padding: 0; }
@@ -425,12 +442,14 @@ dialog::backdrop { background: rgba(10, 16, 18, 0.45); }
       <button class="tab" role="tab" type="button" data-tab="project" aria-selected="false"><svg class="ic"><use href="#i-folder"/></svg>Dự án</button>
       <button class="tab" role="tab" type="button" data-tab="home" aria-selected="false"><span class="dot" id="tab-home-dot"></span>Máy nhà</button>
       <button class="tab" role="tab" type="button" data-tab="ai" aria-selected="false"><svg class="ic"><use href="#i-spark"/></svg>Trợ lý</button>
+      <button class="tab" role="tab" type="button" data-tab="feedback" aria-selected="false"><svg class="ic"><use href="#i-tag"/></svg>Ý kiến<span class="cnt" id="fb-count" hidden></span></button>
       <button class="tb sheet-toggle" type="button" id="sheet-toggle" aria-label="Thu gọn bảng" aria-expanded="true"><svg class="ic"><use href="#i-panel"/></svg></button>
     </nav>
 
     <aside class="panel is-active" id="panel-props" role="tabpanel" aria-label="Thuộc tính"></aside>
     <aside class="panel" id="panel-project" role="tabpanel" aria-label="Dự án"></aside>
     <aside class="panel" id="panel-home" role="tabpanel" aria-label="Máy nhà"></aside>
+    <aside class="panel" id="panel-feedback" role="tabpanel" aria-label="Ý kiến khách hàng"></aside>
     <aside class="panel" id="panel-ai" role="tabpanel" aria-label="Trợ lý AI">
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="composer">

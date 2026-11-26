@@ -1,7 +1,7 @@
 // =====================================================================
 // 07 · Khởi động: thẻ bảng, nạp dự án đầu tiên, bật các năng lực
 // =====================================================================
-const TABS = ['tree', 'props', 'project', 'home', 'ai'];
+const TABS = ['tree', 'props', 'project', 'home', 'ai', 'feedback'];
 let activeTab = 'props';
 const wideMQ = matchMedia('(min-width: 1101px)');
 function setTab(name) {
@@ -14,6 +14,7 @@ function setTab(name) {
   if (name === 'home') renderHome();
   if (name === 'props') renderProps();
   if (name === 'tree') scheduleTree(true);
+  if (name === 'feedback') fbRender();
   $('#work').classList.remove('collapsed');
   $('#sheet-toggle').setAttribute('aria-expanded', 'true');
   lsSet('xuong3d.tab', name);
@@ -27,6 +28,7 @@ $('#sheet-toggle').addEventListener('click', () => {
   $('#sheet-toggle').setAttribute('aria-label', c ? 'Mở bảng' : 'Thu gọn bảng');
 });
 function onProjectOpened() {
+  fbEnsure();
   if (homePanelVisible()) renderHome();
   setSection(sectionOn);
 }
@@ -38,6 +40,8 @@ function lightUp() {
   startProjectList();
   initHome();
   aiCaps();
+  fb.pid = undefined;
+  fbEnsure();
   if (projectPanelVisible()) renderProjectPanel();
 }
 
@@ -88,7 +92,7 @@ async function boot(hot = {}) {
 }
 
 if (/[?&]debug\b/.test(location.search)) {
-  window.__x3d = { THREE, world, scene, project, st, cap, home, serialize, loadDoc, buildExportRoot, exportFiles, toDXF, toOBJ, gltfBytes, setTool, addItem, runAction, setSelection, nodeById, undo, redo, checkpoint, setView, setSection, importModelBytes, createJob, startStation, get selected() { return selected; }, get nodeCount() { return nodeCount; }, get history() { return history; } };
+  window.__x3d = { THREE, world, scene, project, st, cap, home, serialize, loadDoc, buildExportRoot, exportFiles, toDXF, toOBJ, gltfBytes, setTool, addItem, runAction, setSelection, nodeById, undo, redo, checkpoint, setView, setSection, importModelBytes, createJob, startStation, fb, fbEnsure, fbFocus, get selected() { return selected; }, get nodeCount() { return nodeCount; }, get history() { return history; } };
 }
 const hot = window.claude && window.claude.hot;
 if (hot && typeof hot.snapshot === 'function') {

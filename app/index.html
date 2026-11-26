@@ -105,7 +105,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tabbar { grid-area: tabs; display: flex; gap: 2px; padding: 6px 6px 0; background: var(--panel); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow-x: auto; }
 .tab { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 7px 8px; font-size: 12.5px; border: 1px solid transparent; border-bottom: 0; border-radius: 7px 7px 0 0; background: transparent; cursor: pointer; color: var(--muted); white-space: nowrap; font-weight: 500; }
 .tab[aria-selected="true"] { color: var(--fg); background: var(--panel-2); border-color: var(--line); }
-.tab .ic { width: 16px; height: 16px; }
+.tab .ic { display: none; }
+.tab .cnt { font-family: var(--font-num); font-size: 10.5px; font-weight: 600; background: var(--sel); color: #1e1305; border-radius: 999px; padding: 0 6px; }
 .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
 .tab .dot.on { background: var(--ok); }
 #tab-tree { display: none; }
@@ -241,6 +242,22 @@ details.adv > summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 .fitem small { color: var(--muted); font-family: var(--font-num); font-size: 10.5px; }
 .preset { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 6px; }
 .log { font-family: var(--font-num); font-size: 11px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; max-height: 140px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+
+/* ý kiến khách hàng */
+.fbcard { padding: 10px; border: 1px solid var(--line); border-radius: 9px; display: flex; flex-direction: column; gap: 6px; background: var(--panel); cursor: pointer; }
+.fbcard.focus { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); }
+.fbcard .top { display: flex; align-items: center; gap: 8px; }
+.fbcard .top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.fbcard .meta { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.fbcard .txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fbcard .reply { margin: 0; padding: 6px 8px; border-left: 3px solid var(--ok); background: var(--panel-2); border-radius: 0 6px 6px 0; font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pin-n, .fbpin { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: inline-grid; place-items: center; font-family: var(--font-num); font-size: 11.5px; font-weight: 600; background: var(--sel); color: #1e1305; flex: none; }
+.fbpin { pointer-events: auto; cursor: pointer; border: 2px solid var(--panel); box-shadow: var(--shadow); user-select: none; }
+.fbpin.done, .pin-n.done { background: var(--ok); color: var(--bg); }
+.fbpin.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chipb { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+.chipb[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* trợ lý */
 #panel-ai { padding: 0; }
@@ -425,12 +442,14 @@ dialog::backdrop { background: rgba(10, 16, 18, 0.45); }
       <button class="tab" role="tab" type="button" data-tab="project" aria-selected="false"><svg class="ic"><use href="#i-folder"/></svg>Dự án</button>
       <button class="tab" role="tab" type="button" data-tab="home" aria-selected="false"><span class="dot" id="tab-home-dot"></span>Máy nhà</button>
       <button class="tab" role="tab" type="button" data-tab="ai" aria-selected="false"><svg class="ic"><use href="#i-spark"/></svg>Trợ lý</button>
+      <button class="tab" role="tab" type="button" data-tab="feedback" aria-selected="false"><svg class="ic"><use href="#i-tag"/></svg>Ý kiến<span class="cnt" id="fb-count" hidden></span></button>
       <button class="tb sheet-toggle" type="button" id="sheet-toggle" aria-label="Thu gọn bảng" aria-expanded="true"><svg class="ic"><use href="#i-panel"/></svg></button>
     </nav>
 
     <aside class="panel is-active" id="panel-props" role="tabpanel" aria-label="Thuộc tính"></aside>
     <aside class="panel" id="panel-project" role="tabpanel" aria-label="Dự án"></aside>
     <aside class="panel" id="panel-home" role="tabpanel" aria-label="Máy nhà"></aside>
+    <aside class="panel" id="panel-feedback" role="tabpanel" aria-label="Ý kiến khách hàng"></aside>
     <aside class="panel" id="panel-ai" role="tabpanel" aria-label="Trợ lý AI">
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="composer">
@@ -2050,6 +2069,7 @@ cv.addEventListener('pointerup', (e) => {
   const d = down;
   down = null;
   if (moved || d.b !== 0 || d.gizmo || gizmo.dragging) return;
+  if (pinPick && pinPick(e)) return;
   if (DRAW_TOOLS.includes(tool)) {
     const r = drawPoint(e, tool === 'measure');
     if (r) commitPoint(r.p);
@@ -2454,6 +2474,7 @@ window.addEventListener('keydown', (e) => {
   switch (k) {
     case 'Escape':
       if (openMenuEl) { closeMenu(); break; }
+      if (pinPick) { cancelPinPick(); break; }
       if (DRAW_TOOLS.includes(tool)) { if (draw.pts.length) cancelDraw(); else setTool('move'); break; }
       if (selected.length) setSelection([]); else exitContext();
       break;
@@ -2791,10 +2812,10 @@ async function saveFile(filename, data) {
 // =====================================================================
 // 04 · Lưu trữ: năng lực artifact, dự án trên đám mây / máy này, mẫu, Google Drive
 // =====================================================================
-const cap = { db: null, assets: null, user: null, downloads: null, sample: null, mcp: null, room: null, desktop: null, perms: null, isOwner: false, canEdit: false, ready: false };
+const cap = { db: null, assets: null, user: null, downloads: null, sample: null, mcp: null, room: null, desktop: null, comments: null, perms: null, isOwner: false, canEdit: false, ready: false };
 const capsReady = (async () => {
   if (!window.claude || typeof window.claude.use !== 'function') { cap.ready = true; return cap; }
-  const names = { db: 'db', assets: 'assets', user: 'user', downloads: 'downloads', sample: 'sample', mcp: 'mcp', room: 'room', desktop: 'desktop', perms: 'permissions' };
+  const names = { db: 'db', assets: 'assets', user: 'user', downloads: 'downloads', sample: 'sample', mcp: 'mcp', room: 'room', desktop: 'desktop', comments: 'comments', perms: 'permissions' };
   await Promise.all(Object.entries(names).map(async ([k, n]) => { try { cap[k] = await window.claude.use(n); } catch { cap[k] = null; } }));
   if (cap.user) {
     cap.isOwner = !!(await cap.user.isOwner().catch(() => false));
@@ -2919,6 +2940,7 @@ async function cloudSave(force = false) {
     await cap.db.doc('projects/' + st.pid).set(meta);
     st.meta = meta;
     st.knownRev = meta.rev;
+    fbEnsure();
     if (prev.sceneAsset && prev.sceneAsset !== up.id) cap.assets.delete(prev.sceneAsset).catch(() => {});
     if (oldThumb && oldThumb !== thumbId) cap.assets.delete(oldThumb).catch(() => {});
     if (st.changeSeq === seq) { st.dirty = false; lsDel('xuong3d.draft'); }
@@ -3071,6 +3093,7 @@ async function deleteProject(p) {
         lsSet('xuong3d.localIndex', localIndex().filter((x) => x.pid !== p.pid));
       } else {
         await cap.db.doc('projects/' + p.pid).delete();
+        fbDeleteForProject(p.pid);
         for (const a of [p.sceneAsset, p.thumbAsset]) if (a) cap.assets?.delete(a).catch(() => {});
       }
       toast('Đã xoá ' + p.name);
@@ -4322,6 +4345,31 @@ function makeAiTools(onChange) {
       },
     },
     {
+      name: 'y_kien_khach_hang',
+      description: 'Đọc ý kiến của khách hàng về dự án đang mở: số thứ tự, khách, loại, nội dung, chỗ ghim (toạ độ x, y, z đáy như bản vẽ), trạng thái, cách đã xử lý. Dùng khi người dùng nhắc tới ý kiến, góp ý của khách.',
+      inputSchema: { type: 'object', properties: { chi_chua_xu_ly: { type: 'boolean', description: 'true để chỉ lấy ý kiến chưa xử lý' } } },
+      execute(input) {
+        return fb.items.filter((x) => !input.chi_chua_xu_ly || x.status !== 'done').slice(0, 80).map((x) => ({
+          so: x.n, khach: x.khach || '', loai: FB_KIND[x.kind] || 'Góp ý', noi_dung: x.text, noi: x.noi || 'chung',
+          diem_ghim: Array.isArray(x.p) ? { x: r2(x.p[0]), y: r2(x.p[2]), z: r2(x.p[1]) } : null,
+          trang_thai: x.status === 'done' ? 'đã xong' : 'chưa xử lý', da_xu_ly: x.reply || '',
+        }));
+      },
+    },
+    {
+      name: 'ghi_xu_ly_y_kien',
+      description: 'Sau khi đã sửa bản vẽ theo một ý kiến của khách, ghi lại cách xử lý và đánh dấu đã xong. Chỉ dùng khi người dùng yêu cầu sửa theo ý kiến đó.',
+      inputSchema: { type: 'object', required: ['so', 'cach_xu_ly'], properties: { so: { type: 'number' }, cach_xu_ly: { type: 'string' }, xong: { type: 'boolean' } } },
+      async execute(input) {
+        const it = fb.items.find((x) => x.n === Number(input.so));
+        if (!it) throw new Error('Không có ý kiến số ' + input.so);
+        if (!fbCanWrite()) throw new Error('Người xem không có quyền ghi');
+        const done = input.xong !== false;
+        await cap.db.doc('feedback/' + it.id).update({ reply: String(input.cach_xu_ly || '').slice(0, 2000), status: done ? 'done' : 'open', doneAt: done ? Date.now() : null, updatedAt: Date.now() });
+        return { da_ghi: it.n };
+      },
+    },
+    {
       name: 'chon_doi_tuong',
       description: 'Chọn và phóng khung nhìn tới các đối tượng để người dùng thấy.',
       inputSchema: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', items: { type: 'string' } } } },
@@ -4399,7 +4447,7 @@ async function aiSend(text) {
     }
   }
 }
-const AI_SUGS = ['Thêm 6 cột tròn đường kính 0,3 m dọc hiên phía Nam', 'Đổi màu tường sang xám nhạt', 'Thêm hàng rào cao 1,8 m quanh khu đất', 'Tầng 1 có những phòng nào?'];
+const AI_SUGS = ['Thêm 6 cột tròn đường kính 0,3 m dọc hiên phía Nam', 'Đổi màu tường sang xám nhạt', 'Sửa theo các ý kiến khách hàng chưa xử lý', 'Tầng 1 có những phòng nào?'];
 function initAI() {
   aiUI.sugs.innerHTML = AI_SUGS.map((s) => `<button class="sug" type="button">${esc(s)}</button>`).join('');
   aiUI.sugs.onclick = (e) => { const b = e.target.closest('.sug'); if (b) { aiUI.input.value = b.textContent; aiUI.input.focus(); } };
@@ -4422,9 +4470,277 @@ function aiCaps() {
 }
 
 // =====================================================================
+// 07 · Ý kiến khách hàng: ghi, ghim lên mô hình, theo dõi xử lý
+// =====================================================================
+const fbEl = $('#panel-feedback');
+const fb = { items: [], unsub: null, pid: undefined, filter: 'open', show: lsGet('xuong3d.fbPins', true) !== false, pins: new Map(), focus: null, lastName: lsGet('xuong3d.fbName', '') };
+const FB_KIND = { sua: 'Yêu cầu sửa', gopy: 'Góp ý', hoi: 'Câu hỏi', khen: 'Khen' };
+function fbCanWrite() { return !!(cap.db && cap.canEdit); }
+
+/** Theo dõi ý kiến của dự án đang mở (gọi khi đổi dự án hoặc dự án vừa được lưu lần đầu). */
+function fbEnsure() {
+  if (fb.pid === st.pid && (fb.unsub || !cap.db || !st.pid)) return;
+  if (fb.unsub) { fb.unsub(); fb.unsub = null; }
+  fb.pid = st.pid;
+  fb.items = [];
+  fb.focus = null;
+  if (cap.db && st.pid && !st.pid.startsWith('l')) {
+    fb.unsub = cap.db.collection('feedback').where('pid', '==', st.pid).onSnapshot((s) => {
+      fb.items = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.n || 0) - (b.n || 0));
+      fbAfterChange();
+    }, (e) => console.warn('Ý kiến dừng', e));
+  }
+  fbAfterChange();
+}
+function fbAfterChange() {
+  fbPinsSync();
+  const open = fb.items.filter((x) => x.status !== 'done').length;
+  const c = $('#fb-count');
+  c.textContent = open ? String(open) : '';
+  c.hidden = !open;
+  if (fbEl.classList.contains('is-active')) fbRender();
+}
+
+// ---------- ghim trên mô hình ----------
+function fbPinsSync() {
+  for (const o of fb.pins.values()) { o.element.remove(); helpers.remove(o); }
+  fb.pins.clear();
+  if (fb.show) {
+    for (const it of fb.items) {
+      if (!Array.isArray(it.p) || it.p.length < 3) continue;
+      if (fb.filter === 'open' && it.status === 'done') continue;
+      if (fb.filter === 'done' && it.status !== 'done') continue;
+      const div = document.createElement('div');
+      div.className = 'fbpin' + (it.status === 'done' ? ' done' : '') + (fb.focus === it.id ? ' on' : '');
+      div.textContent = String(it.n || '?');
+      div.title = (it.khach ? it.khach + ': ' : '') + String(it.text || '').slice(0, 140);
+      div.addEventListener('pointerdown', (e) => e.stopPropagation());
+      div.addEventListener('click', (e) => { e.stopPropagation(); fbFocus(it.id, false); });
+      const o = new CSS2DObject(div);
+      o.position.set(+it.p[0] || 0, +it.p[1] || 0, +it.p[2] || 0);
+      helpers.add(o);
+      fb.pins.set(it.id, o);
+    }
+  }
+  requestRender();
+}
+frameHooks.add(() => {
+  for (const o of fb.pins.values()) o.visible = !(sectionOn && o.position.y > sectionH + 0.05);
+});
+
+function fbFocus(id, fly = true) {
+  fb.focus = id;
+  const it = fb.items.find((x) => x.id === id);
+  if (activeTab !== 'feedback') setTab('feedback'); else fbRender();
+  for (const [pid, o] of fb.pins) o.element.classList.toggle('on', pid === id);
+  const card = fbEl.querySelector(`[data-fid="${CSS.escape(id)}"]`);
+  if (card) card.scrollIntoView({ block: 'nearest' });
+  if (fly && it && it.cam) flyTo(it.cam);
+}
+function flyTo(cam) {
+  if (!cam || !Array.isArray(cam.pos) || !Array.isArray(cam.target)) return;
+  useCamera(cam.ortho ? ortho : persp);
+  orbit.target.fromArray(cam.target);
+  camera.position.fromArray(cam.pos);
+  if (cam.ortho) { orthoHalf = clamp(+cam.orthoH || 20, 0.5, 5000); ortho.zoom = 1; updateOrthoFrustum(); }
+  orbit.update();
+  requestRender();
+}
+
+// ---------- chọn chỗ để ghim ----------
+let pinPick = null;
+function startPinPick() {
+  if (DRAW_TOOLS.includes(tool)) setTool('move');
+  cv.style.cursor = 'crosshair';
+  hintEl.innerHTML = '<b>Ghim ý kiến</b><span>Bấm vào chỗ trên mô hình mà khách hàng nhắc tới. Esc để huỷ.</span>';
+  hintEl.hidden = false;
+  pinPick = (e) => {
+    const hits = rayHits(e.clientX, e.clientY);
+    const p = hits[0] ? hits[0].point.clone() : planePoint(e.clientX, e.clientY, 0);
+    const n = hits[0] ? nodeOf(hits[0].object) : null;
+    const where = n ? [pathOf(n), n.userData.n].filter(Boolean).join(' › ') : 'Mặt đất';
+    cancelPinPick();
+    if (p) fbEditDialog(null, { p: p.toArray().map(r4), noi: where.slice(0, 120) });
+    return true;
+  };
+}
+function cancelPinPick() {
+  pinPick = null;
+  cv.style.cursor = '';
+  renderHint();
+}
+
+// ---------- ghi, sửa, xử lý ----------
+async function fbNeedProject() {
+  if (!fbCanWrite()) { toast('Chỉ người có quyền sửa artifact mới ghi được ý kiến.', 'err'); return false; }
+  if (!st.pid || !st.meta) await saveNow();
+  if (!st.pid || !st.meta) { toast('Dự án chưa lưu lên đám mây được nên chưa ghi ý kiến.', 'err'); return false; }
+  fbEnsure();
+  return true;
+}
+function fbEditDialog(item, extra = {}) {
+  const it = item || { khach: fb.lastName, kind: 'sua', text: '' };
+  const place = item ? item.noi : extra.noi;
+  openDialog(item ? `Sửa ý kiến số ${item.n}` : 'Ý kiến mới của khách hàng', `
+    ${place ? `<p class="note">Ghim tại: <b>${esc(place)}</b>. Góc nhìn hiện tại được lưu kèm để mở lại đúng chỗ.</p>` : (item ? '' : '<p class="note">Ý kiến chung cho cả bản vẽ, không ghim vị trí. Góc nhìn hiện tại được lưu kèm.</p>')}
+    <div class="grid2"><label class="fld"><span>Khách hàng</span><input class="inp" id="fb-khach" value="${esc(it.khach || '')}" placeholder="Ví dụ: Anh Hùng, chủ nhà" autocomplete="off"></label>
+    <label class="fld"><span>Loại</span><select class="inp" id="fb-kind">${Object.entries(FB_KIND).map(([k, v]) => `<option value="${k}" ${k === it.kind ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+    <label class="fld"><span>Nội dung ý kiến</span><textarea class="inp" id="fb-text" rows="4" placeholder="Ví dụ: Muốn cửa sổ phòng ngủ tầng 2 rộng hơn, nhìn ra hồ bơi">${esc(it.text || '')}</textarea></label>`,
+  [{ label: 'Huỷ' }, { label: item ? 'Lưu thay đổi' : 'Ghi ý kiến', pri: true, run: async () => {
+    const text = $('#fb-text').value.trim().slice(0, 2000);
+    if (!text) { toast('Hãy nhập nội dung ý kiến.'); return false; }
+    const khach = $('#fb-khach').value.trim().slice(0, 80);
+    const kind = FB_KIND[$('#fb-kind').value] ? $('#fb-kind').value : 'gopy';
+    fb.lastName = khach;
+    lsSet('xuong3d.fbName', khach);
+    try {
+      if (item) {
+        await cap.db.doc('feedback/' + item.id).update({ khach, kind, text, updatedAt: Date.now() });
+      } else {
+        if (!(await fbNeedProject())) return;
+        const n = fb.items.reduce((m, x) => Math.max(m, x.n || 0), 0) + 1;
+        const id = 'f' + Date.now().toString(36) + rid(4);
+        await cap.db.doc('feedback/' + id).set({
+          pid: st.pid, n, khach, kind, text, p: extra.p || null, noi: extra.noi || '', cam: cameraParams(),
+          status: 'open', reply: '', at: Date.now(), updatedAt: Date.now(),
+        });
+        fb.filter = 'open';
+        fb.focus = id;
+        toast(`Đã ghi ý kiến số ${n}.`);
+      }
+    } catch (e) { toast('Không ghi được ý kiến (' + (e.code || e.message) + ').', 'err'); return false; }
+  } }]);
+}
+async function fbSetStatus(it, done) {
+  try { await cap.db.doc('feedback/' + it.id).update({ status: done ? 'done' : 'open', doneAt: done ? Date.now() : null, updatedAt: Date.now() }); }
+  catch (e) { toast('Không cập nhật được (' + (e.code || e.message) + ').', 'err'); }
+}
+function fbReplyDialog(it) {
+  openDialog(`Cách xử lý ý kiến số ${it.n}`, `<p class="note">${esc(it.khach ? it.khach + ': ' : '')}${esc(it.text)}</p>
+    <label class="fld"><span>Đã sửa gì, hoặc trả lời khách thế nào</span><textarea class="inp" id="fb-reply" rows="4" placeholder="Ví dụ: Đã nới cửa sổ PN2 từ 1,2 m lên 1,8 m">${esc(it.reply || '')}</textarea></label>
+    <label class="chk"><input type="checkbox" id="fb-done" ${it.status === 'done' || !it.reply ? 'checked' : ''}>Đánh dấu đã xong</label>`,
+  [{ label: 'Huỷ' }, { label: 'Lưu', pri: true, run: async () => {
+    const reply = $('#fb-reply').value.trim().slice(0, 2000);
+    const done = $('#fb-done').checked;
+    try { await cap.db.doc('feedback/' + it.id).update({ reply, status: done ? 'done' : 'open', doneAt: done ? Date.now() : null, updatedAt: Date.now() }); }
+    catch (e) { toast('Không lưu được (' + (e.code || e.message) + ').', 'err'); return false; }
+  } }]);
+}
+function fbDelete(it) {
+  openDialog('Xoá ý kiến', `<p>Xoá ý kiến số ${it.n}${it.khach ? ' của ' + esc(it.khach) : ''}? Không khôi phục được.</p>`, [{ label: 'Huỷ' }, { label: 'Xoá', danger: true, run: async () => {
+    try { await cap.db.doc('feedback/' + it.id).delete(); } catch (e) { toast('Không xoá được (' + (e.code || e.message) + ').', 'err'); return false; }
+  } }]);
+}
+async function fbDeleteForProject(pid) {
+  if (!cap.db) return;
+  try {
+    const s = await cap.db.collection('feedback').where('pid', '==', pid).get();
+    for (const d of s.docs) await cap.db.doc('feedback/' + d.id).delete();
+  } catch (e) { console.warn(e); }
+}
+async function fbSummary() {
+  const list = fb.items.filter((x) => x.status !== 'done');
+  if (!list.length) { toast('Không còn ý kiến nào chưa xử lý.'); return; }
+  if (!cap.sample) { toast('Cần mở artifact trên claude.ai để dùng Claude.', 'err'); return; }
+  openDialog('Việc cần làm theo ý kiến khách hàng', '<p class="note" id="fb-sum">Claude đang đọc ý kiến…</p>', [{ label: 'Đóng' }]);
+  const data = list.map((x) => `#${x.n} [${FB_KIND[x.kind] || 'Góp ý'}] ${x.khach || 'Khách'} (vị trí: ${x.noi || 'chung'}): ${x.text}`).join('\n');
+  try {
+    const r = await cap.sample(`Bạn là trợ lý của kiến trúc sư. Dưới đây là các ý kiến CHƯA XỬ LÝ của khách hàng về bản vẽ "${project.name}". Hãy viết bằng tiếng Việt, ngắn gọn: (1) danh sách việc cần sửa, gom theo khu vực (tầng, phòng), mỗi việc nhắc số ý kiến liên quan; (2) các câu hỏi cần trả lời khách; (3) chỗ nào các ý kiến mâu thuẫn nhau. Không thêm việc ngoài các ý kiến này. Chỉ dùng văn bản thường, gạch đầu dòng bằng dấu "-".\n\n${data}`, {
+      modelTier: 'default', cache: false,
+      onText: ({ text }) => { const el = $('#fb-sum'); if (el) { el.className = ''; el.style.whiteSpace = 'pre-wrap'; el.textContent = text; } },
+    });
+    const el = $('#fb-sum');
+    if (el) el.textContent = r.text;
+  } catch (e) {
+    const el = $('#fb-sum');
+    if (el) el.textContent = (e && e.text) || AI_ERR[e && e.code] || 'Claude chưa trả lời được (' + ((e && e.code) || 'lỗi') + ').';
+  }
+}
+async function fbClientComment(target) {
+  if (!cap.comments) { toast('Dùng nút Bình luận của claude.ai ở góc trên để gửi ý kiến.', 'info', 6000); return; }
+  try {
+    const r = await cap.comments.openComposer({ element: target || fbEl.querySelector('.sec') || fbEl });
+    if (!r.opened) toast('Bấm vào trang một lần rồi thử lại.');
+  } catch (e) { toast('Chưa mở được khung bình luận (' + (e.code || 'lỗi') + '). Dùng nút Bình luận của claude.ai.', 'err', 6000); }
+}
+
+// ---------- giao diện thẻ Ý kiến ----------
+function fbRender() {
+  const can = fbCanWrite();
+  const all = fb.items;
+  const open = all.filter((x) => x.status !== 'done');
+  const done = all.length - open.length;
+  const shown = fb.filter === 'open' ? open : fb.filter === 'done' ? all.filter((x) => x.status === 'done') : all;
+  let h = `<div class="sec"><h2>${icon('tag')}<span>Ý kiến khách hàng</span><span class="sp"></span><span class="num">${all.length}</span></h2>`;
+  h += `<p class="note">Ý kiến của chủ nhà, khách hàng về <b>${esc(project.name)}</b>. Mỗi ý kiến ghim đúng chỗ trên mô hình và lưu góc nhìn, để sửa xong đánh dấu và ghi lại cách xử lý.</p>`;
+  if (!cap.db) h += '<p class="note">Mở artifact trên claude.ai để ghi và xem ý kiến.</p>';
+  else if (can) {
+    h += `<div class="row"><button class="btn pri" type="button" data-fb="pin">${icon('tag')}Ghim ý kiến lên mô hình</button><button class="btn" type="button" data-fb="general">Ý kiến chung</button>${cap.sample && open.length ? `<button class="btn" type="button" data-fb="summary">${icon('spark')}Tóm tắt việc cần làm</button>` : ''}</div>`;
+    h += `<p class="note">Khách hàng chỉ có quyền xem cũng gửi được ý kiến qua khung bình luận của claude.ai; ý kiến đó hiện trong danh sách bình luận của artifact.</p>`;
+  } else {
+    h += `<p class="note">Bạn đang xem bản vẽ. Muốn góp ý, bấm nút dưới để viết bình luận gửi kiến trúc sư.</p><div class="row"><button class="btn pri" type="button" data-fb="comment">${icon('send')}Gửi ý kiến</button></div>`;
+  }
+  if (all.length) {
+    h += `<div class="chips" role="group" aria-label="Lọc ý kiến"><button class="chipb" type="button" data-fbf="open" aria-pressed="${fb.filter === 'open'}">Chưa xử lý · ${open.length}</button><button class="chipb" type="button" data-fbf="done" aria-pressed="${fb.filter === 'done'}">Đã xong · ${done}</button><button class="chipb" type="button" data-fbf="all" aria-pressed="${fb.filter === 'all'}">Tất cả · ${all.length}</button></div>`;
+    h += `<label class="chk"><input type="checkbox" id="fb-show" ${fb.show ? 'checked' : ''}>Hiện ghim số trên mô hình</label>`;
+  }
+  h += '</div><div class="sec">';
+  if (!shown.length) h += `<p class="empty">${all.length ? (fb.filter === 'open' ? 'Mọi ý kiến đã được xử lý.' : 'Chưa có ý kiến nào ở mục này.') : (st.pid ? 'Chưa có ý kiến nào cho dự án này.' : 'Dự án đang là bản nháp. Ghi ý kiến đầu tiên sẽ tự lưu dự án.')}</p>`;
+  else h += '<div class="jobs">' + shown.map((it) => fbCardHTML(it, can)).join('') + '</div>';
+  h += '</div>';
+  fbEl.innerHTML = h;
+}
+function fbCardHTML(it, can) {
+  const isDone = it.status === 'done';
+  const d = new Date(it.at || 0), p2 = (x) => String(x).padStart(2, '0');
+  const when = it.at ? `${p2(d.getHours())}:${p2(d.getMinutes())} ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}` : '';
+  let h = `<div class="fbcard${fb.focus === it.id ? ' focus' : ''}" data-fid="${esc(it.id)}">`;
+  h += `<div class="top"><span class="pin-n${isDone ? ' done' : ''}">${esc(it.n)}</span><b>${esc(it.khach || 'Khách hàng')}</b><span class="st ${isDone ? 'done' : 'queued'}">${isDone ? 'Đã xong' : 'Chưa xử lý'}</span></div>`;
+  h += `<div class="meta">${esc(FB_KIND[it.kind] || 'Góp ý')} · ${esc(it.noi || 'Ý kiến chung')} · ${esc(when)}</div>`;
+  h += `<p class="txt">${esc(it.text)}</p>`;
+  if (it.reply) h += `<p class="reply"><b>Đã xử lý:</b> ${esc(it.reply)}</p>`;
+  h += '<div class="row">';
+  if (it.cam || it.p) h += `<button class="btn sm" type="button" data-fba="go">${icon('focus')}Xem chỗ này</button>`;
+  if (can) {
+    h += isDone ? `<button class="btn sm" type="button" data-fba="reopen">Mở lại</button>` : `<button class="btn sm pri" type="button" data-fba="reply">Ghi cách xử lý</button>`;
+    h += `<button class="btn sm" type="button" data-fba="edit">Sửa</button><button class="tb" type="button" data-fba="del" aria-label="Xoá ý kiến ${esc(it.n)}" title="Xoá">${icon('trash')}</button>`;
+  } else if (cap.comments) h += `<button class="btn sm" type="button" data-fba="comment">Bình luận thêm</button>`;
+  h += '</div></div>';
+  return h;
+}
+fbEl.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-fbf]');
+  if (f) { fb.filter = f.dataset.fbf; fbRender(); fbPinsSync(); return; }
+  const b = e.target.closest('[data-fb]');
+  if (b) {
+    if (b.dataset.fb === 'pin') { if (fbCanWrite()) startPinPick(); return; }
+    if (b.dataset.fb === 'general') { fbEditDialog(null, {}); return; }
+    if (b.dataset.fb === 'summary') { fbSummary(); return; }
+    if (b.dataset.fb === 'comment') { fbClientComment(b); return; }
+  }
+  const a = e.target.closest('[data-fba]');
+  const card = e.target.closest('[data-fid]');
+  if (!card) return;
+  const it = fb.items.find((x) => x.id === card.dataset.fid);
+  if (!it) return;
+  if (!a) { if (fb.focus !== it.id) fbFocus(it.id, false); return; }
+  switch (a.dataset.fba) {
+    case 'go': fbFocus(it.id, true); break;
+    case 'reply': fbReplyDialog(it); break;
+    case 'reopen': fbSetStatus(it, false); break;
+    case 'edit': fbEditDialog(it); break;
+    case 'del': fbDelete(it); break;
+    case 'comment': fbClientComment(card); break;
+  }
+});
+fbEl.addEventListener('change', (e) => {
+  if (e.target.id === 'fb-show') { fb.show = e.target.checked; lsSet('xuong3d.fbPins', fb.show); fbPinsSync(); }
+});
+
+// =====================================================================
 // 07 · Khởi động: thẻ bảng, nạp dự án đầu tiên, bật các năng lực
 // =====================================================================
-const TABS = ['tree', 'props', 'project', 'home', 'ai'];
+const TABS = ['tree', 'props', 'project', 'home', 'ai', 'feedback'];
 let activeTab = 'props';
 const wideMQ = matchMedia('(min-width: 1101px)');
 function setTab(name) {
@@ -4437,6 +4753,7 @@ function setTab(name) {
   if (name === 'home') renderHome();
   if (name === 'props') renderProps();
   if (name === 'tree') scheduleTree(true);
+  if (name === 'feedback') fbRender();
   $('#work').classList.remove('collapsed');
   $('#sheet-toggle').setAttribute('aria-expanded', 'true');
   lsSet('xuong3d.tab', name);
@@ -4450,6 +4767,7 @@ $('#sheet-toggle').addEventListener('click', () => {
   $('#sheet-toggle').setAttribute('aria-label', c ? 'Mở bảng' : 'Thu gọn bảng');
 });
 function onProjectOpened() {
+  fbEnsure();
   if (homePanelVisible()) renderHome();
   setSection(sectionOn);
 }
@@ -4461,6 +4779,8 @@ function lightUp() {
   startProjectList();
   initHome();
   aiCaps();
+  fb.pid = undefined;
+  fbEnsure();
   if (projectPanelVisible()) renderProjectPanel();
 }
 
@@ -4511,7 +4831,7 @@ async function boot(hot = {}) {
 }
 
 if (/[?&]debug\b/.test(location.search)) {
-  window.__x3d = { THREE, world, scene, project, st, cap, home, serialize, loadDoc, buildExportRoot, exportFiles, toDXF, toOBJ, gltfBytes, setTool, addItem, runAction, setSelection, nodeById, undo, redo, checkpoint, setView, setSection, importModelBytes, createJob, startStation, get selected() { return selected; }, get nodeCount() { return nodeCount; }, get history() { return history; } };
+  window.__x3d = { THREE, world, scene, project, st, cap, home, serialize, loadDoc, buildExportRoot, exportFiles, toDXF, toOBJ, gltfBytes, setTool, addItem, runAction, setSelection, nodeById, undo, redo, checkpoint, setView, setSection, importModelBytes, createJob, startStation, fb, fbEnsure, fbFocus, get selected() { return selected; }, get nodeCount() { return nodeCount; }, get history() { return history; } };
 }
 const hot = window.claude && window.claude.hot;
 if (hot && typeof hot.snapshot === 'function') {
